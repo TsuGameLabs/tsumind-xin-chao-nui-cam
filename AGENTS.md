@@ -61,7 +61,6 @@ npm run kiem-tra && npm run check-standards
 | Gốc phục vụ là `web/`, không phải `src/` (`PROJECT_STRUCTURE.md` mục 1) | Game tĩnh deploy thẳng thư mục, không bước build | Giữ cho tới khi game cần bước build |
 | Giao diện game còn màu riêng ngoài token (`DESIGN_SYSTEM.md`) | Mã kế thừa; token tsudev đã nạp, nút chung (`shared/ui-system.css`) đã nối token | Chuyển dần màu cứng sang token - việc trong `logs/STATE.md` |
 | Chưa có bộ chọn giao diện Sáng / Ấm / Tối (`ECOSYSTEM_IDENTITY.md` mục 4.1, SHOULD) | Game có nền riêng; chân trang dùng chế độ Tối cố định | Đánh giá khi làm lại giao diện |
-| CSP còn `'unsafe-inline'` ở `script-src` | Game còn `<script>` nội tuyến trong `index.html` | Tách ra tệp `.js` rồi bỏ - việc trong `logs/STATE.md` |
 
 ### B.5. Việc riêng của repo cần biết trước khi sửa
 

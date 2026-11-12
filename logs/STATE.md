@@ -10,7 +10,6 @@
 - [ ] Chốt tên miền (đề xuất `https://xin-chao-nui-cam.tsudev.com`), tạo Pages project, deploy `web/`; cập nhật canonical / og:url nếu khác.
 - [ ] Đưa game vào trang danh mục sản phẩm ở tsudev.com (cần phiên repo `tsudev`).
 - [ ] Chuyển màu cứng trong CSS của game sang token tsudev (`DESIGN_SYSTEM.md`).
-- [ ] Tách `<script>` nội tuyến khỏi `web/index.html` rồi bỏ `'unsafe-inline'` khỏi `script-src` trong `web/_headers`.
 
 ## Đang thực hiện
 
@@ -19,6 +18,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 12/11/2026 - CSP bỏ `'unsafe-inline'` (script-src + style-src): script splash -> `web/splash-fallback.js`, `style=""` -> lớp CSS trong `game.css`; bỏ khối `<style>` và `preload` ảnh nền không còn nơi nào dùng. Kiểm Chromium headless (CSP thật qua `tools/serve.mjs`) khi chơi: 0 vi phạm, 0 lỗi console; computed style khớp bản cũ.
 - 12/11/2026 - Dựng repo độc lập trong hệ sinh thái tsudev, chuẩn hoá theo bộ quy ước tsudev v3.5.0 (xem `CHANGELOG.md`).
 
 ## Quyết định quan trọng

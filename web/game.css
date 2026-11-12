@@ -2230,3 +2230,14 @@ body.general-bg::before {
     display: none;
   }
 }
+
+/* Thay thuộc tính style="" nội tuyến (CSP không có 'unsafe-inline') */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.text-nhan-manh {
+  color: red;
+}
