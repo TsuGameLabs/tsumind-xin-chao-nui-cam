@@ -4,6 +4,11 @@
 
 ## [Chưa phát hành]
 
+### Sửa
+- Nút header (Trò chơi mới, Lùi 1 bước...) đọc được: biến của `theme.css` cũ trỏ về token tsudev; `<html data-theme="light">`, `<body data-platform="web">` (12/11/2026).
+- Lớp phủ bảng xếp hạng / lưu điểm phủ kín màn hình (bỏ `max-width` 720px của `shared/game-polish.css`) (12/11/2026).
+- Cài đặt "Hiển thị hình nền toàn cảnh" / "Độ mờ nền" có tác dụng trở lại (quy tắc vẽ hình nền viết lại trong `game.css`) (12/11/2026).
+
 ### Bảo mật
 - CSP bỏ `'unsafe-inline'` (script-src + style-src) (12/11/2026): script splash -> `web/splash-fallback.js`, `style=""` -> lớp CSS trong `game.css`; bỏ khối `<style>` và `preload` ảnh nền không còn nơi nào dùng.
 - `kiem-tra` (khung): chặn `'unsafe-inline'` trong `_headers`, `<script>` / `<style>` / `style=""` / `on*=""` nội tuyến

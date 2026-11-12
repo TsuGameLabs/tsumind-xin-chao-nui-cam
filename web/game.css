@@ -463,8 +463,11 @@
 
 /* Page background: keep the page background color but do not forcibly remove
   decorative wallpapers defined globally - allow global watermark to show. */
-html,
-body {
+html {
+  background: var(--bg) !important;
+}
+
+body:not(.general-bg) {
   background: var(--bg) !important;
 }
 
@@ -1696,9 +1699,25 @@ body .modal {
 /* Keep z-index at 0 so theme-level pseudo-element and html background
   layering remain visible; don't push the wallpaper beneath the html/body
   backgrounds which can hide it. Also ensure it does not capture pointer events. */
+/* Hình nền toàn cảnh (thay quy tắc của theme.css cũ đã mất khi tách repo). game.js đặt
+   --wallpaper-url / --wallpaper-opacity / --wallpaper-size / --wallpaper-position trên <html>
+   theo Cài đặt "Hiển thị hình nền toàn cảnh" + "Độ mờ nền"; tắt thì gỡ lớp body.general-bg. */
+body.general-bg {
+  background: transparent;
+}
+
 body.general-bg::before {
-  z-index: 0 !important;
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1 !important;
   pointer-events: none;
+  background-image: var(--wallpaper-url, url('./assets/toan-canh-nui-cam.opt.webp'));
+  background-size: var(--wallpaper-size, cover);
+  background-position: var(--wallpaper-position, center top);
+  background-repeat: no-repeat;
+  opacity: var(--wallpaper-opacity, 0.08);
+  filter: saturate(0.75) brightness(0.96);
 }
 
 /* When preview is placed in the side-panel keep it compact and aligned */
