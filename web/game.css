@@ -1,4 +1,14 @@
 :root {
+  /* Biến của theme.css cũ (mất khi tách repo) - trỏ về token tsudev (shared/tokens.css). */
+  --surface-bg: var(--bg-surface);
+  --surface-opaque: var(--bg-surface);
+  --surface-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+  --border-weak: var(--border);
+  --bg-muted: var(--bg-subtle);
+  --text: var(--text-primary);
+  --muted: var(--text-muted);
+  --white: #fff;
+  --black: #000;
   --bg: var(--bg-muted);
   --tile-size: 88px;
   --gap: 10px;
@@ -544,6 +554,7 @@ body {
   border-radius: 6px;
   border: 1px solid var(--border-weak);
   background-color: var(--surface-bg);
+  color: var(--text-primary);
   cursor: pointer;
 }
 
@@ -1478,6 +1489,13 @@ body {
   -webkit-overflow-scrolling: touch;
   width: 100vw;
   min-height: 100vh;
+}
+
+/* .modal ở game này là lớp phủ toàn màn hình: bỏ giới hạn 720px của shared/game-polish.css (dành cho hộp thoại). */
+body .modal {
+  max-width: none;
+  border: 0;
+  border-radius: 0;
 }
 
 .modal .modal-content {
