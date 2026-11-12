@@ -1,0 +1,14 @@
+# Tiêu đề bảo mật (Cloudflare Pages); tools/serve.mjs áp cùng khối "/*" ở máy dev.
+# Không thêm unsafe-eval, không nạp tài nguyên ngoài. HSTS theo SECURITY_BASELINE.md mục 7.2.
+# NỢ: 'unsafe-inline' ở script-src vì game còn <script> nội tuyến - xem logs/STATE.md.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  X-Frame-Options: SAMEORIGIN
+
+/shared/*
+  Cache-Control: public, max-age=86400

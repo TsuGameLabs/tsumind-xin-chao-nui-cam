@@ -1,0 +1,54 @@
+# Cổng kiểm CI của repo game tsudev. TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsudev-game-kit (khung/).
+name: Cổng kiểm
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quy-uoc:
+    name: Kiểm quy ước tsudev
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Cổng kiểm quy ước cục bộ
+        run: ./scripts/check-standards.sh
+      - name: Đối chiếu với bộ quy ước trung tâm
+        run: ./scripts/sync-standards.sh --check
+
+  kiem-tra:
+    name: Cổng kiểm game + quét bí mật
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # Binary ghim phiên bản + checksum - gitleaks-action đòi license khi repo thuộc Organization.
+      # Nâng phiên bản: đổi CẢ HAI dòng, checksum lấy từ gitleaks_<ver>_checksums.txt chính thức.
+      GITLEAKS_VERSION: '8.30.1'
+      GITLEAKS_SHA256: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Tải gitleaks (ghim phiên bản, kiểm checksum)
+        run: |
+          set -euo pipefail
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$tarball" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tarball}"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$tarball" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP" gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Quét toàn lịch sử git (không chấp nhận gitleaks:allow)
+        run: gitleaks git --redact --ignore-gitleaks-allow --no-banner --exit-code 1 .
+      - name: Cổng kiểm game
+        run: node tools/kiem-tra.mjs --day-du

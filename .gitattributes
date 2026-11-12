@@ -1,0 +1,19 @@
+# Chuẩn hoá xuống dòng: mọi tệp văn bản là LF trong repo (bản sao lưu gốc từ Windows có CRLF).
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.webm binary
+*.mp4 binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.woff binary
+*.woff2 binary
+*.wasm binary
+*.glb binary

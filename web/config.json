@@ -1,0 +1,12 @@
+{
+  "id": "xin-chao-nui-cam",
+  "name": "Xin chào Núi Cấm",
+  "version": "0.1.0",
+  "author": "tsudev",
+  "entry": "main.js",
+  "assetsPath": "./assets",
+  "settings": {
+    "difficulty": "normal",
+    "backgroundColor": "#00aaff"
+  }
+}

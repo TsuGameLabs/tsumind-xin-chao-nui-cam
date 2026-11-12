@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+# Hook pre-commit của repo game tsudev (bật: npm run prepare -> git config core.hooksPath .githooks).
+# Repo private ở org gói Free KHÔNG có secret scanning / push protection phía GitHub: hook này + CI là lớp chặn.
+# Không bỏ qua bằng --no-verify. TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsudev-game-kit (khung/).
+set -eu
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --ignore-gitleaks-allow --no-banner --redact -v . \
+    || { echo "pre-commit: gitleaks chặn commit (xem trên)."; exit 1; }
+else
+  echo "pre-commit: CHƯA CÀI gitleaks - cài trước khi commit (xem SECURITY.md)."; exit 1
+fi
+./scripts/check-standards.sh >/tmp/check-standards.$$ 2>&1 || { cat /tmp/check-standards.$$; rm -f /tmp/check-standards.$$; exit 1; }
+rm -f /tmp/check-standards.$$
+node tools/kiem-tra.mjs
