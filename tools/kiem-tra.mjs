@@ -62,7 +62,12 @@ for (const f of tepWeb) {
     if (/^https?:\/\/(localhost|127\.0\.0\.1)/.test(url)) loi.push(`${r(f)}: gọi máy dev ${url}`)
     else loi.push(`${r(f)}: tải tài nguyên ngoài ${url}`)
   }
-  for (const m of nd.matchAll(/https?:\/\/(localhost|127\.0\.0\.1)[^\s"'`)<>\\]*/g)) loi.push(`${r(f)}: gọi máy dev ${m[0]}`)
+  // Bản build: thư viện (vd react-router 7) dùng `new URL(..., 'http://localhost')` làm URL gốc để phân tích đường dẫn,
+  // không gọi mạng. Chỉ bắt khi có cổng/đường dẫn (dấu hiệu gọi máy dev thật); mã nguồn thì bắt mọi dạng.
+  for (const m of nd.matchAll(/https?:\/\/(localhost|127\.0\.0\.1)[^\s"'`)<>\\]*/g)) {
+    if (laBanBuild && /^http:\/\/localhost$/.test(m[0])) continue
+    loi.push(`${r(f)}: gọi máy dev ${m[0]}`)
+  }
   if (!laBanBuild) {
     for (const m of nd.matchAll(/https?:\/\/[^\s"'`)<>\\]+/g)) {
       if (MIEN_CHO_PHEP.test(m[0]) || /^https:\/\/([a-z0-9-]+\.)?tsudev\.com(\/|$)/.test(m[0]) || /^https?:\/\/(localhost|127\.0\.0\.1)/.test(m[0])) continue
