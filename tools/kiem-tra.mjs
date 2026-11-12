@@ -8,7 +8,7 @@
 //     HTML không có <script> / <style> / style="" / on*="" nội tuyến, mã nguồn JS không chèn style="" qua chuỗi HTML.
 //  5. Tệp văn bản dùng LF; không có tệp bí mật (.env, *.pem, *.key...) bị đưa vào repo.
 //  6. gitleaks quét bí mật (bắt buộc với --day-du; bỏ qua có cảnh báo nếu máy chưa cài).
-//  7. Nhận diện tsudev: <head>, chân trang, token, bộ favicon / og-image / manifest.
+//  7. Nhận diện tsudev: <head>, chân trang, token (+ data-theme / data-platform), bộ favicon / og-image / manifest.
 //  8. Không còn dấu vết hệ thống cũ (tên miền, tên hệ thống, giao diện kiosk).
 // Dùng: node tools/kiem-tra.mjs [--day-du]
 // TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsudev-game-kit (khung/) - sửa ở game-kit rồi chạy dong-bo-khung.
@@ -129,7 +129,10 @@ if (existsSync(trangChu)) {
     [/<link rel="manifest"/, 'manifest'],
     [/shared\/tokens\.css/, 'token tsudev (shared/tokens.css)'],
     [/shared\/tsudev-chan-trang\.js/, 'chân trang tsudev (shared/tsudev-chan-trang.js)'],
-    [/<html[^>]*lang="vi"/, '<html lang="vi">']
+    [/<html[^>]*lang="vi"/, '<html lang="vi">'],
+    // DESIGN_SYSTEM.md mục 7: thiếu data-theme thì mọi token màu (--primary, --ui-primary...) rỗng.
+    [/<html[^>]*data-theme="(light|warm|dark)"/, '<html data-theme="light|warm|dark"> (token màu tsudev)'],
+    [/<body[^>]*data-platform="web"/, '<body data-platform="web">']
   ]
   for (const [mau, ten] of can) if (!mau.test(h)) loi.push(`web/index.html: thiếu ${ten}`)
 }
