@@ -4,7 +4,8 @@
 //  1. Mọi tham chiếu cục bộ trong *.html của web/ trỏ tới tệp có thật (game chạy độc lập, không dựa host cũ).
 //  2. Không còn đường dẫn tuyệt đối của host cũ (/games/, /css/, /js/, /-assets/) trong mã chạy.
 //  3. Không tải tài nguyên từ máy chủ ngoài (CDN, analytics...) và không gọi http://localhost.
-//  4. Mọi *.json trong web/ hợp lệ; web/_headers có Content-Security-Policy.
+//  4. Mọi *.json trong web/ hợp lệ; web/_headers có Content-Security-Policy, không 'unsafe-inline' / unsafe-eval;
+//     HTML không có <script> / <style> / style="" / on*="" nội tuyến, mã nguồn JS không chèn style="" qua chuỗi HTML.
 //  5. Tệp văn bản dùng LF; không có tệp bí mật (.env, *.pem, *.key...) bị đưa vào repo.
 //  6. gitleaks quét bí mật (bắt buộc với --day-du; bỏ qua có cảnh báo nếu máy chưa cài).
 //  7. Nhận diện tsudev: <head>, chân trang, token, bộ favicon / og-image / manifest.
@@ -74,6 +75,17 @@ for (const f of tepWeb) {
       canhBao.push(`${r(f)}: có URL ngoài ${m[0]}`)
     }
   }
+  // CSP không có 'unsafe-inline': mọi kiểu / mã nội tuyến bị trình duyệt chặn (el.style.x = ... qua CSSOM thì được phép).
+  if (duoi === '.html') {
+    const ma = nd.replace(/<!--[\s\S]*?-->/g, '')
+    const dong = i => ma.slice(0, i).split('\n').length
+    for (const m of ma.matchAll(/<script\b([^>]*)>/gi)) if (!/\ssrc=/i.test(m[1]) && !/type=["']application\/(ld\+)?json["']/i.test(m[1])) loi.push(`${r(f)}:${dong(m.index)}: <script> nội tuyến - tách ra tệp .js`)
+    for (const m of ma.matchAll(/<style\b/gi)) loi.push(`${r(f)}:${dong(m.index)}: <style> nội tuyến - chuyển vào tệp .css`)
+    for (const m of ma.matchAll(/<[a-z][^>]*?\sstyle=["']/gi)) loi.push(`${r(f)}:${dong(m.index)}: thuộc tính style="" - dùng lớp CSS`)
+    for (const m of ma.matchAll(/<[a-z][^>]*?\son[a-z]+=["']/gi)) loi.push(`${r(f)}:${dong(m.index)}: trình xử lý sự kiện on*="" nội tuyến - dùng addEventListener`)
+  } else if (['.js', '.mjs'].includes(duoi) && !laBanBuild) {
+    for (const m of nd.matchAll(/style=\\?["']/g)) loi.push(`${r(f)}:${nd.slice(0, m.index).split('\n').length}: chuỗi HTML có style="" - dùng lớp CSS`)
+  }
   if (duoi === '.html') {
     for (const m of nd.matchAll(/\s(?:src|href)=["']([^"'#]+)["']/g)) {
       const ref = m[1].split('?')[0]
@@ -91,6 +103,7 @@ for (const f of tepWeb.filter(f => f.endsWith('.json'))) {
 const headers = join(WEB, '_headers')
 if (!existsSync(headers) || !/Content-Security-Policy:/.test(readFileSync(headers, 'utf8'))) loi.push('web/_headers thiếu Content-Security-Policy')
 else if (/^\s*Content-Security-Policy:.*unsafe-eval/m.test(readFileSync(headers, 'utf8'))) loi.push('web/_headers: CSP không được có unsafe-eval')
+else if (/^\s*Content-Security-Policy:.*unsafe-inline/m.test(readFileSync(headers, 'utf8'))) loi.push("web/_headers: CSP không được có 'unsafe-inline' (tách mã / kiểu nội tuyến ra tệp)")
 
 // 5
 for (const f of tepRepo) {
