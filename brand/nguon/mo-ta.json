@@ -1,0 +1,5 @@
+{
+  "$mo_ta": "Nguồn logo RIÊNG của game (phiếu 20261113-04). logo-goc.png là bản chủ dự án giao 13/11/2026 - không sửa. Mọi favicon/icon sinh từ đây: node tsudev-game-kit/tools/sinh-thuong-hieu.mjs xin-chao-nui-cam. vung = vùng chứa BIỂU TƯỢNG (tỉ lệ [x0, y0, x1, y1]), loại dòng chữ tên game.",
+  "vung": [0.04, 0.06, 0.96, 0.585],
+  "che_do": "giu-nen"
+}
