@@ -1,6 +1,6 @@
 # Sinh tự động bởi scripts/sync-standards.sh - KHÔNG sửa tay.
 repo=tsudev-org/tsudev-standards
-ref=v3.5.0
-version=3.5.0
-commit=1132ed8a06877883e06bd9adf27ae2cb0293c6af
-synced_at=09:45 12/11/2026
+ref=v3.7.0
+version=3.7.0
+commit=5c45e5dcb2345a0a3acd471cc512ef1dbe642f9a
+synced_at=00:07 18/11/2026
