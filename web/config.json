@@ -2,7 +2,7 @@
   "id": "xin-chao-nui-cam",
   "name": "Xin chào Núi Cấm",
   "version": "0.1.0",
-  "author": "tsudev",
+  "author": "TsuDEV",
   "entry": "main.js",
   "assetsPath": "./assets",
   "settings": {

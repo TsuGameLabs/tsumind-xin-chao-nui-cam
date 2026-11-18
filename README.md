@@ -1,10 +1,10 @@
-<img src="web/shared/logo-mark-128.webp" alt="tsudev" width="48" height="59" />
+<img src="web/shared/logo-mark-128.webp" alt="TsuDEV" width="48" height="59" />
 
 # Xin Chào Núi Cấm
 
 Trò chơi khám phá vùng Núi Cấm (An Giang): ghép các ô cùng cấp trên lưới để nâng dần lên các biểu tượng của Núi Cấm. Phù hợp trẻ em, đồ hoạ tươi sáng, âm thanh nhẹ nhàng.
 
-Một sản phẩm của [tsudev](https://tsudev.com).
+Một sản phẩm của [TsuDEV](https://tsudev.com).
 
 - **Hạng sản phẩm**: C - ngoại tuyến (`AUTH_AND_ACCOUNT.md` mục 1): mở ra là chơi, không tài khoản, không máy chủ.
 - **Thể loại**: Trò chơi khám phá
