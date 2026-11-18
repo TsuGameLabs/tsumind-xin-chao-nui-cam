@@ -119,19 +119,19 @@ const trangChu = join(WEB, 'index.html')
 if (existsSync(trangChu)) {
   const h = readFileSync(trangChu, 'utf8')
   const can = [
-    [/<title>[^<]*\| tsudev<\/title>/, 'tiêu đề dạng "{Tên} | tsudev"'],
+    [/<title>[^<]*\| TsuDEV<\/title>/, 'tiêu đề dạng "{Tên} | TsuDEV"'],
     [/<meta name="description" content="[^"]{20,}"/, 'meta description'],
     [/<meta name="theme-color"/, 'meta theme-color'],
     [/<link rel="canonical" href="https:\/\//, 'link canonical https'],
-    [/<meta property="og:site_name" content="tsudev"/, 'og:site_name = tsudev'],
+    [/<meta property="og:site_name" content="TsuDEV"/, 'og:site_name = TsuDEV'],
     [/<meta property="og:image" content="https:\/\/[^"]+\/og-image\.png"/, 'og:image tuyệt đối'],
     [/<meta name="twitter:card" content="summary_large_image"/, 'twitter:card'],
     [/<link rel="manifest"/, 'manifest'],
-    [/shared\/tokens\.css/, 'token tsudev (shared/tokens.css)'],
-    [/shared\/tsudev-chan-trang\.js/, 'chân trang tsudev (shared/tsudev-chan-trang.js)'],
+    [/shared\/tokens\.css/, 'token TsuDEV (shared/tokens.css)'],
+    [/shared\/tsudev-chan-trang\.js/, 'chân trang TsuDEV (shared/tsudev-chan-trang.js)'],
     [/<html[^>]*lang="vi"/, '<html lang="vi">'],
     // DESIGN_SYSTEM.md mục 7: thiếu data-theme thì mọi token màu (--primary, --ui-primary...) rỗng.
-    [/<html[^>]*data-theme="(light|warm|dark)"/, '<html data-theme="light|warm|dark"> (token màu tsudev)'],
+    [/<html[^>]*data-theme="(light|warm|dark)"/, '<html data-theme="light|warm|dark"> (token màu TsuDEV)'],
     [/<body[^>]*data-platform="web"/, '<body data-platform="web">']
   ]
   for (const [mau, ten] of can) if (!mau.test(h)) loi.push(`web/index.html: thiếu ${ten}`)

@@ -23,7 +23,7 @@
   chan.setAttribute('role', 'contentinfo')
 
   var hieu = lienKet('https://tsudev.com', '', 'tsudev-chan-trang__hieu')
-  hieu.setAttribute('aria-label', 'tsudev - trang chủ hệ sinh thái')
+  hieu.setAttribute('aria-label', 'TsuDEV - trang chủ hệ sinh thái')
   var anh = document.createElement('img')
   anh.src = new URL('logo-mark-64.webp', goc).href
   anh.alt = ''
@@ -38,10 +38,10 @@
 
   var dong = document.createElement('span')
   dong.className = 'tsudev-chan-trang__ban-quyen'
-  dong.textContent = '© ' + nam + ' tsudev'
+  dong.textContent = '© ' + nam + ' TsuDEV'
 
   var menu = document.createElement('nav')
-  menu.setAttribute('aria-label', 'Liên kết hệ sinh thái tsudev')
+  menu.setAttribute('aria-label', 'Liên kết hệ sinh thái TsuDEV')
   menu.appendChild(lienKet('https://tsudev.com/apps', 'Sản phẩm khác'))
   menu.appendChild(lienKet('https://tsudev.com/terms', 'Điều khoản'))
   menu.appendChild(lienKet('https://tsudev.com/privacy', 'Riêng tư'))
