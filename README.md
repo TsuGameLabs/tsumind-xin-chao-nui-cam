@@ -9,7 +9,7 @@ Một sản phẩm của [TsuDEV](https://tsudev.com).
 - **Hạng sản phẩm**: C - ngoại tuyến (`AUTH_AND_ACCOUNT.md` mục 1): mở ra là chơi, không tài khoản, không máy chủ.
 - **Thể loại**: Trò chơi khám phá
 - **Tên miền dự kiến**: `https://xin-chao-nui-cam.tsudev.com` (chưa trỏ DNS - xem `logs/STATE.md`)
-- **Repo**: `TsuGameLabs/tsudev-xin-chao-nui-cam` (private) - danh mục chung ở `TsuGameLabs/tsudev-game-kit`.
+- **Repo**: `TsuGameLabs/tsumind-xin-chao-nui-cam` (private) - danh mục chung ở `TsuGameLabs/tsumind-game-kit`.
 
 ## Chạy trong 5 phút
 

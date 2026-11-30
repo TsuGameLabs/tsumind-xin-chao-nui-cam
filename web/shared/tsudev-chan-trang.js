@@ -2,7 +2,7 @@
 // Nối về tsudev.com, dòng bản quyền, Điều khoản + Chính sách riêng tư dùng chung, menu Sản phẩm khác.
 // Trang cuộn được: chân trang nằm cuối trang. Trang game toàn màn hình (không cuộn tới được): thu thành dải nhỏ
 // nổi ở góc dưới để không che vùng chơi.
-// TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsudev-game-kit (khung/) - sửa ở game-kit rồi chạy dong-bo-khung.
+// TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsumind-game-kit (khung/) - sửa ở game-kit rồi chạy dong-bo-khung.
 (function () {
   'use strict'
   if (document.querySelector('.tsudev-chan-trang')) return

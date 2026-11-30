@@ -2,7 +2,7 @@
 // vòng lặp bước cố định, đầu vào hợp nhất (bàn phím / chạm / tay cầm), mở khoá âm thanh, tự tạm dừng.
 // Mô-đun ES thuần, không phụ thuộc, chạy được trong trình duyệt, PWA, Tauri, Capacitor và Node (để kiểm thử).
 // Dùng: <script type="module" src="shared/game.js"> rồi `import { ... } from './shared/tsudev-game-core.js'`.
-// TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsudev-game-kit (khung/) - sửa ở game-kit rồi chạy dong-bo-khung.
+// TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsumind-game-kit (khung/) - sửa ở game-kit rồi chạy dong-bo-khung.
 
 /** @typedef {'tauri' | 'capacitor' | 'pwa' | 'web'} KieuNenTang */
 /** @typedef {{ kieu: KieuNenTang, dataPlatform: 'web' | 'desktop' | 'mobile', cam: boolean }} NenTang */
