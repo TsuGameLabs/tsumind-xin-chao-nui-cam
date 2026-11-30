@@ -49,15 +49,15 @@ npm run kiem-tra && npm run check-standards
 | Vùng | Chủ sở hữu |
 | --- | --- |
 | `web/` (trừ `web/shared/`), `docs/`, `logs/` | phiên làm việc của repo này |
-| `web/shared/`, `tools/serve.mjs`, `tools/kiem-tra.mjs`, `.githooks/`, `.github/workflows/standards.yml`, `.gitignore`, `.gitattributes`, `.editorconfig`, `SECURITY.md` | `TsuGameLabs/tsudev-game-kit` (khung/) - sửa ở đó rồi `dong-bo-khung --apply` |
+| `web/shared/`, `tools/serve.mjs`, `tools/kiem-tra.mjs`, `.githooks/`, `.github/workflows/standards.yml`, `.gitignore`, `.gitattributes`, `.editorconfig`, `SECURITY.md` | `TsuGameLabs/tsumind-game-kit` (khung/) - sửa ở đó rồi `dong-bo-khung --apply` |
 | `web/favicon*`, `web/apple-touch-icon.png`, `web/android-chrome-*`, `web/og-image.png`, `web/site.webmanifest` | sinh bởi `tsudev-game-kit/tools/sinh-thuong-hieu.mjs` - không sửa tay |
-| `.standards/`, `scripts/*-standards.sh`, `.standards-version` | `tsudev-org/tsudev-standards` - chỉ đồng bộ |
+| `.standards/`, `scripts/*-standards.sh`, `.standards-version` | `tsumind-org/tsumind-standards` - chỉ đồng bộ |
 
 ### B.4. Điểm lệch chuẩn đã biết
 
 | Lệch ở đâu | Vì sao | Kế hoạch |
 | --- | --- | --- |
-| Repo ở org `TsuGameLabs`, không ở `tsudev-org` (`AGENTS.md` mục 4) | Chủ project chọn org riêng cho mảng game (chat 12/11/2026) | Giữ; ghi nhận ở `tsudev-game-kit/README.md` |
+| Repo ở org `TsuGameLabs`, không ở `tsumind-org` (`AGENTS.md` mục 4) | Chủ project chọn org riêng cho mảng game (chat 12/11/2026) | Giữ; ghi nhận ở `tsudev-game-kit/README.md` |
 | Gốc phục vụ là `web/`, không phải `src/` (`PROJECT_STRUCTURE.md` mục 1) | Game tĩnh deploy thẳng thư mục, không bước build | Giữ cho tới khi game cần bước build |
 | Giao diện game còn màu riêng ngoài token (`DESIGN_SYSTEM.md`) | Mã kế thừa; token tsudev đã nạp, nút chung (`shared/ui-system.css`) đã nối token | Chuyển dần màu cứng sang token - việc trong `logs/STATE.md` |
 | Chưa có bộ chọn giao diện Sáng / Ấm / Tối (`ECOSYSTEM_IDENTITY.md` mục 4.1, SHOULD) | Game có nền riêng; chân trang dùng chế độ Tối cố định | Đánh giá khi làm lại giao diện |

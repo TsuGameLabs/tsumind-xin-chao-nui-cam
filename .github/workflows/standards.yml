@@ -1,4 +1,4 @@
-# Cổng kiểm CI của repo game tsudev. TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsudev-game-kit (khung/).
+# Cổng kiểm CI của repo game tsudev. TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsumind-game-kit (khung/).
 name: Cổng kiểm
 
 on:

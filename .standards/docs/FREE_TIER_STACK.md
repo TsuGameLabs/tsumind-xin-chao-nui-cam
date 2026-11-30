@@ -1,4 +1,4 @@
-# HẠ TẦNG 0 ĐỒNG - nhà cung cấp và hạn mức được duyệt (v2.0.0)
+# HẠ TẦNG 0 ĐỒNG - nhà cung cấp và hạn mức được duyệt (v2.2.0)
 
 > Hệ sinh thái tsudev xây dựng và phát triển theo hướng **chi phí 0 đồng**. Mọi
 > project/tool/phần mềm `MUST` chọn giải pháp miễn phí phù hợp nhất. Đề xuất trả
@@ -92,6 +92,14 @@ chính thức trước khi ra quyết định kiến trúc.
   được cả lỗi N+1.
 - **Đặt cảnh báo hạn mức.** `MUST` bật thông báo khi dùng tới 80% hạn mức của bất
   kỳ dịch vụ nào, để không bị dừng dịch vụ bất ngờ.
+
+### 3.1. Không máy chủ lưu dữ liệu người dùng (từ bộ quy ước v7.0.0)
+
+Đồng bộ/sao lưu đám mây và TsuDEV Sync **đã bỏ** ([`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 7): dữ liệu người dùng
+chỉ ở thiết bị, đồng bộ trực tiếp giữa thiết bị qua [`LOCAL_SYNC.md`](LOCAL_SYNC.md) - không máy chủ, không băng thông
+internet, 0 đồng. Máy chủ chỉ còn tài khoản/quyền lợi (tsudev.com) và bản kê phiên bản/chứng thực
+([`APP_INTEGRITY.md`](APP_INTEGRITY.md)): giới hạn tần suất theo khoá thiết bị + tài khoản + IP, giới hạn thân yêu cầu,
+đặt trước khi chạm hạn mức miễn phí của nhà cung cấp.
 
 ## 4. Trước khi thêm một dịch vụ mới
 

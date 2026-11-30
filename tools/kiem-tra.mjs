@@ -11,7 +11,7 @@
 //  7. Nhận diện tsudev: <head>, chân trang, token (+ data-theme / data-platform), bộ favicon / og-image / manifest.
 //  8. Không còn dấu vết hệ thống cũ (tên miền, tên hệ thống, giao diện kiosk).
 // Dùng: node tools/kiem-tra.mjs [--day-du]
-// TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsudev-game-kit (khung/) - sửa ở game-kit rồi chạy dong-bo-khung.
+// TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsumind-game-kit (khung/) - sửa ở game-kit rồi chạy dong-bo-khung.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, extname, join, relative, resolve } from 'node:path'

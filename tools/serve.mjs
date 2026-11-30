@@ -4,7 +4,7 @@
 // - Áp đúng tiêu đề bảo mật trong web/_headers (khối "/*") để lỗi CSP lộ ra ngay ở máy dev.
 // - Chặn path traversal, tệp ẩn (.git, .env...) và liệt kê thư mục.
 // Dùng: node tools/serve.mjs [thu-muc=web] [cong=4100]
-// TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsudev-game-kit (khung/) - sửa ở game-kit rồi chạy dong-bo-khung.
+// TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsumind-game-kit (khung/) - sửa ở game-kit rồi chạy dong-bo-khung.
 import { createServer } from 'node:http'
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, normalize, resolve, sep } from 'node:path'
