@@ -132,6 +132,7 @@ Phân loại repo: **trò chơi TsuGameLabs**.
 
 - B11 (30/11/2026, phiên điều phối projects-40): URL `tsudev-org` -> `tsumind-org` - PR TsuGameLabs/tsumind-* (đã merge, cùng đợt 6 game + game-kit). Dòng còn lại là chủ đích (lịch sử, danh tính ký bản cũ, tên cũ bất khả xâm phạm). Các mục B khác: phiên repo tự làm.
 - TM7 (01/12/2026, phiên tsudev-game-kit-a7, theo mục 9): PR `chore(brand): đổi tên TsuDEV → TsuMIND (TM7)`. Khung mới (`dong-bo-khung --apply`, tệp `tsudev-*`/`logo-mark-*` gỡ), `chuan-hoa-tsumind.py` (`<head>` `| TsuMIND`), README/AGENTS/CLAUDE/NOTICE/LICENSE/`package.json` `@tsumind/xin-chao-nui-cam`, `site.webmanifest` sinh lại. Dòng `tsu ?dev` ngoài `.standards/`, `logs/`, CHANGELOG: 98 → 17 (còn lại có chủ đích: `allowlist-legacy.txt` / TMNC-EXCEPTION); `NAMING_LEGACY=full NAMING_STRICT=1 check-naming` thoát 0; `kiem-tra --day-du` 0 lỗi ngoài phiếu chưa commit; `check-standards` + `sync-standards --check` đạt; Chromium `csp-test` 0 CSP / 0 lỗi console. Phần chờ (B9 tên miền, B7 CI nghiêm ở khung game-kit, email TM10) ở `docs/PLAN.md` Phase TM7b. B1-B6 xong; B0/B11 xong ở PR B11.
+- Nghiệm thu bổ sung (01/12/2026): deploy production xong (`https://xin-chao-nui-cam.tsudev.com` tiêu đề + chân trang TsuMIND, 0 CSP / 0 lỗi console); ảnh chụp UI `docs/anh-chup/tm7-xin-chao-nui-cam.webp` (đính kèm PR).
 
 ---
 
