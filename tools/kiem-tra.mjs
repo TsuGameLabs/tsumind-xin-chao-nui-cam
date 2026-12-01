@@ -131,7 +131,7 @@ if (existsSync(trangChu)) {
     [/shared\/tsumind-chan-trang\.js/, 'chân trang TsuMIND (shared/tsumind-chan-trang.js)'],
     [/<html[^>]*lang="vi"/, '<html lang="vi">'],
     // DESIGN_SYSTEM.md mục 7: thiếu data-theme thì mọi token màu (--primary, --ui-primary...) rỗng.
-    [/<html[^>]*data-theme="(light|warm|dark)"/, '<html data-theme="light|warm|dark"> (token màu TsuMIND)'],
+    [/<html[^>]*data-theme="(light|dark)"/, '<html data-theme="light|dark"> (token màu TsuMIND)'],
     [/<body[^>]*data-platform="web"/, '<body data-platform="web">']
   ]
   for (const [mau, ten] of can) if (!mau.test(h)) loi.push(`web/index.html: thiếu ${ten}`)
