@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Cổng kiểm của một repo game tsudev (org GitHub TsuGameLabs) - chạy trước mỗi commit (hook) và trước phát hành.
+// Cổng kiểm của một repo game TsuMIND (org GitHub TsuGameLabs) - chạy trước mỗi commit (hook) và trước phát hành.
 // Không phụ thuộc gói ngoài. Thoát mã 1 nếu có lỗi.
 //  1. Mọi tham chiếu cục bộ trong *.html của web/ trỏ tới tệp có thật (game chạy độc lập, không dựa host cũ).
 //  2. Không còn đường dẫn tuyệt đối của host cũ (/games/, /css/, /js/, /-assets/) trong mã chạy.
@@ -8,7 +8,7 @@
 //     HTML không có <script> / <style> / style="" / on*="" nội tuyến, mã nguồn JS không chèn style="" qua chuỗi HTML.
 //  5. Tệp văn bản dùng LF; không có tệp bí mật (.env, *.pem, *.key...) bị đưa vào repo.
 //  6. gitleaks quét bí mật (bắt buộc với --day-du; bỏ qua có cảnh báo nếu máy chưa cài).
-//  7. Nhận diện tsudev: <head>, chân trang, token (+ data-theme / data-platform), bộ favicon / og-image / manifest.
+//  7. Nhận diện TsuMIND: <head>, chân trang, token (+ data-theme / data-platform), bộ favicon / og-image / manifest.
 //  8. Không còn dấu vết hệ thống cũ (tên miền, tên hệ thống, giao diện kiosk).
 // Dùng: node tools/kiem-tra.mjs [--day-du]
 // TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsumind-game-kit (khung/) - sửa ở game-kit rồi chạy dong-bo-khung.
@@ -71,7 +71,7 @@ for (const f of tepWeb) {
   }
   if (!laBanBuild) {
     for (const m of nd.matchAll(/https?:\/\/[^\s"'`)<>\\]+/g)) {
-      if (MIEN_CHO_PHEP.test(m[0]) || /^https:\/\/([a-z0-9-]+\.)?tsudev\.com(\/|$)/.test(m[0]) || /^https?:\/\/(localhost|127\.0\.0\.1)/.test(m[0])) continue
+      if (MIEN_CHO_PHEP.test(m[0]) || /^https:\/\/([a-z0-9-]+\.)?(tsumind|tsudev)\.com(\/|$)/.test(m[0]) || /^https?:\/\/(localhost|127\.0\.0\.1)/.test(m[0])) continue // TMNC-EXCEPTION: tên miền cũ hợp lệ tới TM11
       canhBao.push(`${r(f)}: có URL ngoài ${m[0]}`)
     }
   }
@@ -114,33 +114,33 @@ for (const f of tepRepo) {
   if (readFileSync(f).includes(13)) loi.push(`${r(f)}: có ký tự CR (dùng LF)`)
 }
 
-// 7. Nhận diện tsudev (ECOSYSTEM_IDENTITY.md mục 2.2, 4; BRAND_ASSETS.md mục 12)
+// 7. Nhận diện TsuMIND (ECOSYSTEM_IDENTITY.md mục 2.2, 4; BRAND_ASSETS.md mục 12)
 const trangChu = join(WEB, 'index.html')
 if (existsSync(trangChu)) {
   const h = readFileSync(trangChu, 'utf8')
   const can = [
-    [/<title>[^<]*\| TsuDEV<\/title>/, 'tiêu đề dạng "{Tên} | TsuDEV"'],
+    [/<title>[^<]*\| TsuMIND<\/title>/, 'tiêu đề dạng "{Tên} | TsuMIND"'],
     [/<meta name="description" content="[^"]{20,}"/, 'meta description'],
     [/<meta name="theme-color"/, 'meta theme-color'],
     [/<link rel="canonical" href="https:\/\//, 'link canonical https'],
-    [/<meta property="og:site_name" content="TsuDEV"/, 'og:site_name = TsuDEV'],
+    [/<meta property="og:site_name" content="TsuMIND"/, 'og:site_name = TsuMIND'],
     [/<meta property="og:image" content="https:\/\/[^"]+\/og-image\.png"/, 'og:image tuyệt đối'],
     [/<meta name="twitter:card" content="summary_large_image"/, 'twitter:card'],
     [/<link rel="manifest"/, 'manifest'],
-    [/shared\/tokens\.css/, 'token TsuDEV (shared/tokens.css)'],
-    [/shared\/tsudev-chan-trang\.js/, 'chân trang TsuDEV (shared/tsudev-chan-trang.js)'],
+    [/shared\/tokens\.css/, 'token TsuMIND (shared/tokens.css)'],
+    [/shared\/tsumind-chan-trang\.js/, 'chân trang TsuMIND (shared/tsumind-chan-trang.js)'],
     [/<html[^>]*lang="vi"/, '<html lang="vi">'],
     // DESIGN_SYSTEM.md mục 7: thiếu data-theme thì mọi token màu (--primary, --ui-primary...) rỗng.
-    [/<html[^>]*data-theme="(light|warm|dark)"/, '<html data-theme="light|warm|dark"> (token màu TsuDEV)'],
+    [/<html[^>]*data-theme="(light|warm|dark)"/, '<html data-theme="light|warm|dark"> (token màu TsuMIND)'],
     [/<body[^>]*data-platform="web"/, '<body data-platform="web">']
   ]
   for (const [mau, ten] of can) if (!mau.test(h)) loi.push(`web/index.html: thiếu ${ten}`)
 }
 for (const t of ['favicon.ico', 'favicon-96x96.png', 'apple-touch-icon.png', 'og-image.png', 'site.webmanifest',
   'android-chrome-192x192.png', 'android-chrome-512x512.png', 'android-chrome-maskable-192x192.png', 'android-chrome-maskable-512x512.png']) {
-  if (!existsSync(join(WEB, t))) loi.push(`web/${t}: thiếu tài sản bắt buộc (node tools/sinh-thuong-hieu.mjs ở tsudev-game-kit)`)
+  if (!existsSync(join(WEB, t))) loi.push(`web/${t}: thiếu tài sản bắt buộc (node tools/sinh-thuong-hieu.mjs ở tsumind-game-kit)`)
 }
-// 8. Game tsudev tách hẳn khỏi hệ thống cũ: không để dấu vết quay lại (tên miền, tên hệ thống, giao diện kiosk).
+// 8. Game TsuMIND tách hẳn khỏi hệ thống cũ: không để dấu vết quay lại (tên miền, tên hệ thống, giao diện kiosk).
 const CAM = /\bubnd\b|xanuicam|[uủỷ]y ban nh[aâ]n d[aâ]n|\bkiosk\b|d[iị]ch v[uụ] c[oô]ng|h[aà]nh ch[ií]nh c[oô]ng/i
 for (const f of tepRepo) {
   const rr = r(f)

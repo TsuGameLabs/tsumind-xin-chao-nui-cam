@@ -1,6 +1,6 @@
 (function () {
-  if (window.__tsudev_data_svg_fix_installed) return;
-  window.__tsudev_data_svg_fix_installed = true;
+  if (window.__tsumind_data_svg_fix_installed) return;
+  window.__tsumind_data_svg_fix_installed = true;
 
   function tryEncodeDataSvg(value) {
     try {

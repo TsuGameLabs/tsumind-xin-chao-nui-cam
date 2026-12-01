@@ -1,7 +1,7 @@
-// Lõi dùng chung cho game tsudev theo ADR-0001 (web trước, sẵn sàng đóng gói): nền tảng, lưu trữ có phiên bản,
+// Lõi dùng chung cho game TsuMIND theo ADR-0001 (web trước, sẵn sàng đóng gói): nền tảng, lưu trữ có phiên bản,
 // vòng lặp bước cố định, đầu vào hợp nhất (bàn phím / chạm / tay cầm), mở khoá âm thanh, tự tạm dừng.
 // Mô-đun ES thuần, không phụ thuộc, chạy được trong trình duyệt, PWA, Tauri, Capacitor và Node (để kiểm thử).
-// Dùng: <script type="module" src="shared/game.js"> rồi `import { ... } from './shared/tsudev-game-core.js'`.
+// Dùng: <script type="module" src="shared/game.js"> rồi `import { ... } from './shared/tsumind-game-core.js'`.
 // TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsumind-game-kit (khung/) - sửa ở game-kit rồi chạy dong-bo-khung.
 
 /** @typedef {'tauri' | 'capacitor' | 'pwa' | 'web'} KieuNenTang */
@@ -51,7 +51,7 @@ function khoBoNho () {
 function khoMacDinh () {
   try {
     const ls = globalThis.localStorage
-    const thu = '__tsudev_thu__'
+    const thu = '__tsumind_thu__'
     ls.setItem(thu, '1')
     ls.removeItem(thu)
     return ls

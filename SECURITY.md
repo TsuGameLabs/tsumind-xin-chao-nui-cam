@@ -1,6 +1,6 @@
 # Chính sách bảo mật
 
-Repo này thuộc hệ sinh thái [TsuDEV](https://tsudev.com) và tuân theo chính sách chung tại
+Repo này thuộc hệ sinh thái [TsuMIND](https://tsudev.com) và tuân theo chính sách chung tại <!-- TMNC-EXCEPTION: tên miền cũ còn phục vụ tới khi tsumind.com trả 200 (TM4/TM6) -->
 [`.standards/SECURITY.md`](.standards/SECURITY.md) cùng chuẩn
 [`.standards/docs/SECURITY_BASELINE.md`](.standards/docs/SECURITY_BASELINE.md).
 
@@ -9,7 +9,7 @@ Repo này thuộc hệ sinh thái [TsuDEV](https://tsudev.com) và tuân theo ch
 KHÔNG mở issue công khai. Báo riêng qua GitHub Security Advisory của repo (tab Security -> Report a vulnerability),
 hoặc kênh nêu trong `.standards/SECURITY.md`. Kèm mô tả, bước tái hiện, phạm vi ảnh hưởng.
 
-## Riêng các game TsuDEV
+## Riêng các game TsuMIND
 
 - Webapp TĨNH, hạng C (ngoại tuyến): không máy chủ, không tài khoản, không thu dữ liệu cá nhân. Điểm / lịch sử chỉ ở
   `localStorage` của người chơi. Mức phân loại dữ liệu cao nhất: D0.

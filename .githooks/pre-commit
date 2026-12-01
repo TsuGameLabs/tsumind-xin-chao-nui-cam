@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Hook pre-commit của repo game tsudev (bật: npm run prepare -> git config core.hooksPath .githooks).
+# Hook pre-commit của repo game TsuMIND (bật: npm run prepare -> git config core.hooksPath .githooks).
 # Repo private ở org gói Free KHÔNG có secret scanning / push protection phía GitHub: hook này + CI là lớp chặn.
 # Không bỏ qua bằng --no-verify. TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsumind-game-kit (khung/).
 set -eu

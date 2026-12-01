@@ -1,0 +1,21 @@
+# allowlist-legacy.txt - dòng giữ tên cũ CÓ CHỦ ĐÍCH (phiếu TM7 B2; check-naming.sh NAMING_LEGACY=full).
+# Mỗi dòng: biểu thức đầu dòng khớp "<tệp>:<số dòng>:<nội dung>" (grep BRE). Dòng lẻ khác: ghi TMNC-EXCEPTION tại chỗ.
+#
+# Lịch sử bàn giao, nhật ký, mục phát hành cũ - giữ nguyên văn.
+^logs/
+^CHANGELOG.md:
+# Kế hoạch chuyển đổi (Phase TM7b) phải gọi đúng tên cũ của phần còn chờ đổi.
+^docs/PLAN.md:
+# Bản sao kịch bản của bộ quy ước trung tâm (đổi ở tsumind-standards, đồng bộ về).
+^scripts/sync-standards.sh:
+^scripts/check-standards.sh:
+# Token sinh tự động từ bộ quy ước (tiêu đề tệp do trung tâm đặt; đồng bộ từ khung game-kit).
+^web/shared/tokens.css:2:
+# Tên miền cũ còn phục vụ tới khi tsumind.com trả 200 (B9; game-kit danh-muc.json mien.hien_hanh). JSON / giấy phép
+# không ghi được chú thích tại chỗ.
+^LICENSE:[0-9]*:(https://tsudev\.com)
+^package.json:[0-9]*: *"homepage": "https://tsudev\.com"
+# Lệnh chạy từ ~/projects/tsugamelabs: thư mục máy của game-kit vẫn tên cũ tới đợt TM-L (JSON không có chú thích).
+^brand/nguon/mo-ta.json:2:
+# <head> sinh bởi tsumind-game-kit/tools/chuan-hoa-tsumind.py từ danh-muc.json mien.hien_hanh (một chỗ cấu hình, B9).
+^web/index.html:[0-9]*:.*https://xin-chao-nui-cam\.tsudev\.com/

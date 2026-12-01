@@ -4,6 +4,9 @@
 
 ## [Chưa phát hành]
 
+### Đổi
+- Đổi tên TsuDEV → TsuMIND (TM7, 01/12/2026): khung `tsumind-*` (chân trang, lõi game, biểu tượng TsuMIND), `<head>` sinh bởi `chuan-hoa-tsumind.py` (tiêu đề `| TsuMIND`), README / giấy phép / `package.json` `@tsumind/*`, kiểm tên nghiêm thoát 0 (ngoại lệ ở `allowlist-legacy.txt`). Tên miền giữ `*.tsudev.com` tới khi `tsumind.com` trả 200 (`docs/PLAN.md` Phase TM7b).
+
 ### Sửa
 - Nút header (Trò chơi mới, Lùi 1 bước...) đọc được: biến của `theme.css` cũ trỏ về token tsudev; `<html data-theme="light">`, `<body data-platform="web">` (12/11/2026).
 - Lớp phủ bảng xếp hạng / lưu điểm phủ kín màn hình (bỏ `max-width` 720px của `shared/game-polish.css`) (12/11/2026).
