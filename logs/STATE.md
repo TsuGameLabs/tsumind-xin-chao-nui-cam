@@ -21,6 +21,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 01/12/2026 - TM7b B9 (phiếu game-kit 20261201-TM7H): tên miền chính `https://xin-chao-nui-cam.tsumind.com` (canonical / og / og-image), khung đồng bộ game-kit 217011c, deploy Pages `tsudev-xin-chao-nui-cam`; `xin-chao-nui-cam.tsudev.com` giữ song song tới TM11.
 - 01/12/2026 - TM7 lên production: Pages `tsudev-xin-chao-nui-cam` deploy từ main (token `~/.config/tsumind/cloudflare.env`); `https://xin-chao-nui-cam.tsudev.com` tiêu đề `| TsuMIND`, chân trang TsuMIND, Chromium 0 CSP / 0 lỗi console. Ảnh: `docs/anh-chup/tm7-xin-chao-nui-cam.webp`.
 - 01/12/2026 - TM7 (phiếu 20261130-TM7 mục 9): đổi tên TsuDEV → TsuMIND, khung `tsumind-*`, kiểm tên nghiêm 0; phần chờ ở `docs/PLAN.md` Phase TM7b.
 - 12/11/2026 - Lên production https://xin-chao-nui-cam.tsudev.com (Cloudflare Pages `tsudev-xin-chao-nui-cam`, tài khoản tsudev, CNAME proxied); header CSP / HSTS / nosniff / X-Frame-Options đúng `_headers`, og-image / favicon / manifest 200, chơi thử Chromium không lỗi. Deploy lại: `README.md` của `tsudev-game-kit` mục "Triển khai".

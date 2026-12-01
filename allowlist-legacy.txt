@@ -17,5 +17,3 @@
 ^package.json:[0-9]*: *"homepage": "https://tsudev\.com"
 # Lệnh chạy từ ~/projects/tsugamelabs: thư mục máy của game-kit vẫn tên cũ tới đợt TM-L (JSON không có chú thích).
 ^brand/nguon/mo-ta.json:2:
-# <head> sinh bởi tsumind-game-kit/tools/chuan-hoa-tsumind.py từ danh-muc.json mien.hien_hanh (một chỗ cấu hình, B9).
-^web/index.html:[0-9]*:.*https://xin-chao-nui-cam\.tsudev\.com/

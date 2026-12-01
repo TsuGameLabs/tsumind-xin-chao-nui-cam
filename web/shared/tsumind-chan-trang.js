@@ -7,7 +7,7 @@
   'use strict'
   // Tên miền hệ sinh thái - MỘT chỗ cấu hình (phiếu TM7 B9), phải khớp "mien.hien_hanh" trong danh-muc.json
   // (tests/mien.test.mjs). Đổi sang mien.dich khi https://<mien.dich> trả 200, rồi chạy dong-bo-khung.
-  var MIEN_HE = 'tsudev.com' // TMNC-EXCEPTION: tên miền cũ còn phục vụ tới khi tsumind.com trả 200 (TM4/TM6)
+  var MIEN_HE = 'tsumind.com'
   if (document.querySelector('.tsumind-chan-trang')) return
   var goc = (document.currentScript && document.currentScript.src) || location.href
   var nam = new Date().getFullYear()
