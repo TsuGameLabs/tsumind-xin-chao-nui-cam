@@ -1,6 +1,6 @@
 # Chính sách bảo mật
 
-Repo này thuộc hệ sinh thái [TsuMIND](https://tsudev.com) và tuân theo chính sách chung tại <!-- TMNC-EXCEPTION: tên miền cũ còn phục vụ tới khi tsumind.com trả 200 (TM4/TM6) -->
+Repo này thuộc hệ sinh thái [TsuMIND](https://tsumind.com) và tuân theo chính sách chung tại
 [`.standards/SECURITY.md`](.standards/SECURITY.md) cùng chuẩn
 [`.standards/docs/SECURITY_BASELINE.md`](.standards/docs/SECURITY_BASELINE.md).
 

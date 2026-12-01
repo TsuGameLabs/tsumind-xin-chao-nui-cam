@@ -8,7 +8,7 @@ Một sản phẩm của [TsuMIND](https://tsudev.com) (thương hiệu trò ch�
 
 - **Hạng sản phẩm**: C - ngoại tuyến (`AUTH_AND_ACCOUNT.md` mục 1): mở ra là chơi, không tài khoản, không máy chủ.
 - **Thể loại**: Trò chơi khám phá
-- **Tên miền**: https://xin-chao-nui-cam.tsudev.com (Cloudflare Pages `tsudev-xin-chao-nui-cam`; sang `xin-chao-nui-cam.tsumind.com` khi game-kit bật `mien.hien_hanh`) <!-- TMNC-EXCEPTION: tên miền + tên Pages project đang chạy (B9, D-07) -->
+- **Tên miền**: https://xin-chao-nui-cam.tsumind.com (Cloudflare Pages `tsudev-xin-chao-nui-cam`; `xin-chao-nui-cam.tsudev.com` vẫn chạy song song tới TM11) <!-- TMNC-EXCEPTION: tên miền cũ song song + tên Pages project đang chạy (D-07) -->
 - **Repo**: `TsuGameLabs/tsumind-xin-chao-nui-cam` (private) - danh mục chung ở `TsuGameLabs/tsumind-game-kit`.
 
 ## Chạy trong 5 phút
