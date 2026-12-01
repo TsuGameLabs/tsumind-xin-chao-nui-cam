@@ -22,6 +22,8 @@ jobs:
           persist-credentials: false
       - name: Cổng kiểm quy ước cục bộ
         run: ./scripts/check-standards.sh
+      - name: Kiểm tên TsuMIND (TM7, chế độ nghiêm - ngoại lệ ở allowlist-legacy.txt / TMNC-EXCEPTION)
+        run: NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh
       - name: Đối chiếu với bộ quy ước trung tâm
         run: ./scripts/sync-standards.sh --check
 
