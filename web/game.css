@@ -1,5 +1,5 @@
 :root {
-  /* Biến của theme.css cũ (mất khi tách repo) - trỏ về token tsudev (shared/tokens.css). */
+  /* Biến của theme.css cũ (mất khi tách repo) - trỏ về token TsuMIND (shared/tokens.css). */
   --surface-bg: var(--bg-surface);
   --surface-opaque: var(--bg-surface);
   --surface-shadow: 0 8px 24px rgb(0 0 0 / 8%);

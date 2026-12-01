@@ -1,4 +1,4 @@
-# Cổng kiểm CI của repo game tsudev. TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsumind-game-kit (khung/).
+# Cổng kiểm CI của repo game TsuMIND. TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsumind-game-kit (khung/).
 name: Cổng kiểm
 
 on:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   quy-uoc:
-    name: Kiểm quy ước tsudev
+    name: Kiểm quy ước TsuMIND
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
