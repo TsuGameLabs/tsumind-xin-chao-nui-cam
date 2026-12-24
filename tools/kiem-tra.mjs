@@ -23,8 +23,8 @@ const loi = []
 const canhBao = []
 const BO_QUA = new Set(['node_modules', '.git', 'dist', 'coverage'])
 const VAN_BAN = new Set(['.html', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.css', '.json', '.md', '.svg', '.txt', '.yml', '.yaml', '.sh', ''])
-// Tên miền được phép xuất hiện trong mã chạy (không phải tải tài nguyên): không gian tên XML/SVG.
-const MIEN_CHO_PHEP = /^https?:\/\/(www\.)?w3\.org\//
+// Tên miền được phép xuất hiện trong mã chạy (không phải tải tài nguyên): không gian tên XML/SVG, JSON-LD (schema.org).
+const MIEN_CHO_PHEP = /^https?:\/\/(www\.)?(w3|schema)\.org\b/
 
 function duyet (thuMuc, kq = []) {
   if (!existsSync(thuMuc)) return kq

@@ -5,6 +5,12 @@
 ## [Chưa phát hành]
 
 ### Đổi
+- **Bỏ chơi trên trình duyệt** (ADR-0002 game-kit Phase G2, chủ dự án 25/12/2026): `web/index.html` thành trang giới thiệu app
+  Android, sinh bởi `tsumind-game-kit/tools/sinh-gioi-thieu.mjs` từ `danh-muc.json` (chỉ HTML + CSS `shared/gioi-thieu.css`,
+  JSON-LD `SoftwareApplication`); ảnh chụp app thật ở `web/anh/` (dựng từ app bằng `flutter test`, WebP 540 px). Gỡ mã chơi web
+  (vẫn còn trong lịch sử git). `tools/kiem-tra.mjs` (khung) cho phép không gian tên `schema.org`.
+
+### Đổi
 - Đổi tên TsuDEV → TsuMIND (TM7, 01/12/2026): khung `tsumind-*` (chân trang, lõi game, biểu tượng TsuMIND), `<head>` sinh bởi `chuan-hoa-tsumind.py` (tiêu đề `| TsuMIND`), README / giấy phép / `package.json` `@tsumind/*`, kiểm tên nghiêm thoát 0 (ngoại lệ ở `allowlist-legacy.txt`). Tên miền giữ `*.tsudev.com` tới khi `tsumind.com` trả 200 (`docs/PLAN.md` Phase TM7b).
 
 ### Sửa

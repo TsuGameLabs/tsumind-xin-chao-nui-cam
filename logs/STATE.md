@@ -9,6 +9,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] **Phase G2 (25/12/2026)**: trang giới thiệu thay bản chơi web (PR `lm/feat/trang-gioi-thieu-app`). Gộp SAU khi app Android có bản tải (APK/Play),
+  không thì người dùng mất chỗ chơi; lúc đó đổi `app.trang_thai` trong `danh-muc.json` sang `da-phat-hanh` kèm link rồi sinh lại.
 > Kế hoạch chung của mảng game (CSP, deploy, danh mục, token): `../tsudev-game-kit/logs/handover/20261112-02_ban-giao-gd3-gd5-mang-tro-choi.md`.
 
 - [ ] Đưa game vào trang danh mục sản phẩm ở tsudev.com (cần phiên repo `tsudev`).
