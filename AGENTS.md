@@ -40,7 +40,8 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 ### B.2. Chạy trong 5 phút
 
 ```bash
-npm run prepare && npm run dev     # http://127.0.0.1:4100/
+cd app && flutter pub get && flutter analyze --fatal-infos && flutter test   # app Android (ADR-0002 game-kit)
+npm run prepare && npm run dev     # bản web cũ, http://127.0.0.1:4100/ (chờ thay bằng trang giới thiệu)
 npm run kiem-tra && npm run check-standards
 ```
 
@@ -48,7 +49,8 @@ npm run kiem-tra && npm run check-standards
 
 | Vùng | Chủ sở hữu |
 | --- | --- |
-| `web/` (trừ `web/shared/`), `docs/`, `logs/` | phiên làm việc của repo này |
+| `app/` (trừ `app/goi/`), `web/` (trừ `web/shared/`), `docs/`, `logs/` | phiên làm việc của repo này |
+| `app/goi/tsumind_game_kit/` | `TsuGameLabs/tsumind-game-kit` (`goi/`) - chỉ đồng bộ bằng `tools/dong-bo-goi-flutter.mjs` |
 | `web/shared/`, `tools/serve.mjs`, `tools/kiem-tra.mjs`, `.githooks/`, `.github/workflows/standards.yml`, `.gitignore`, `.gitattributes`, `.editorconfig`, `SECURITY.md` | `TsuGameLabs/tsumind-game-kit` (khung/) - sửa ở đó rồi `dong-bo-khung --apply` |
 | `web/favicon*`, `web/apple-touch-icon.png`, `web/android-chrome-*`, `web/og-image.png`, `web/site.webmanifest` | sinh bởi `tsumind-game-kit/tools/sinh-thuong-hieu.mjs` - không sửa tay |
 | `.standards/`, `scripts/*-standards.sh`, `.standards-version` | `tsumind-org/tsumind-standards` - chỉ đồng bộ |

@@ -1,0 +1,29 @@
+name: xin_chao_nui_cam
+description: "Xin Chào Núi Cấm - ghép ô cùng cấp để khám phá biểu tượng Núi Cấm (TsuMIND, TsuGameLabs)."
+publish_to: 'none'
+
+# versionName+versionCode. Tăng versionCode mỗi bản phát hành Android.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.3
+  flutter: 3.50.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  # Khung chung, chép một chiều từ TsuGameLabs/tsumind-game-kit (tools/dong-bo-goi-flutter.mjs) - không sửa bản sao.
+  tsumind_game_kit:
+    path: goi/tsumind_game_kit
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+    - assets/bieu-tuong/

@@ -9,6 +9,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] **Phase G5 (ADR-0002 game-kit, 25/12/2026)**: app Android `app/` - xong mã + 16 test + CI `android.yml` (PR `lm/feat/app-android-flutter`).
+  Còn: chơi thử trên máy thật (trẻ em), đo khởi động lạnh và khung hình, ảnh chụp app, khoá ký phát hành (chủ dự án).
 > Kế hoạch chung của mảng game (CSP, deploy, danh mục, token): `../tsudev-game-kit/logs/handover/20261112-02_ban-giao-gd3-gd5-mang-tro-choi.md`.
 
 - [ ] Đưa game vào trang danh mục sản phẩm ở tsudev.com (cần phiên repo `tsudev`).
