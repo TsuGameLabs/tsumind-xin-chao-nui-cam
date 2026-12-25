@@ -10,6 +10,7 @@
 //  6. gitleaks quét bí mật (bắt buộc với --day-du; bỏ qua có cảnh báo nếu máy chưa cài).
 //  7. Nhận diện TsuMIND: <head>, chân trang, token (+ data-theme / data-platform), bộ favicon / og-image / manifest.
 //  8. Không còn dấu vết hệ thống cũ (tên miền, tên hệ thống, giao diện kiosk).
+// Repo chỉ còn app (ADR-0003 game-kit mục 4.4: không có web/, có app/pubspec.yaml): bỏ nhóm kiểm web 1-4 và 7; 5, 6, 8 giữ nguyên.
 // Dùng: node tools/kiem-tra.mjs [--day-du]
 // TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsumind-game-kit (khung/) - sửa ở game-kit rồi chạy dong-bo-khung.
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -23,8 +24,8 @@ const loi = []
 const canhBao = []
 const BO_QUA = new Set(['node_modules', '.git', 'dist', 'coverage'])
 const VAN_BAN = new Set(['.html', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.css', '.json', '.md', '.svg', '.txt', '.yml', '.yaml', '.sh', ''])
-// Tên miền được phép xuất hiện trong mã chạy (không phải tải tài nguyên): không gian tên XML/SVG.
-const MIEN_CHO_PHEP = /^https?:\/\/(www\.)?w3\.org\//
+// Tên miền được phép xuất hiện trong mã chạy (không phải tải tài nguyên): không gian tên XML/SVG, JSON-LD (schema.org).
+const MIEN_CHO_PHEP = /^https?:\/\/(www\.)?(w3|schema)\.org\b/
 
 function duyet (thuMuc, kq = []) {
   if (!existsSync(thuMuc)) return kq
@@ -42,7 +43,9 @@ const tepRepo = (() => {
 const tepWeb = tepRepo.filter(f => f.startsWith(WEB + '/') && existsSync(f))
 const r = f => relative(GOC, f)
 
-if (!existsSync(WEB)) loi.push('thiếu thư mục web/ (gốc phục vụ của trò chơi)')
+const coWeb = existsSync(WEB)
+const chiApp = !coWeb && existsSync(join(GOC, 'app', 'pubspec.yaml'))
+if (!coWeb && !chiApp) loi.push('thiếu thư mục web/ (gốc phục vụ của trò chơi) hoặc app/pubspec.yaml (app Flutter)')
 
 // 1 + 2 + 3
 for (const f of tepWeb) {
@@ -101,7 +104,7 @@ for (const f of tepWeb.filter(f => f.endsWith('.json'))) {
   try { JSON.parse(readFileSync(f, 'utf8')) } catch (e) { loi.push(`${r(f)}: JSON hỏng (${e.message})`) }
 }
 const headers = join(WEB, '_headers')
-if (!existsSync(headers) || !/Content-Security-Policy:/.test(readFileSync(headers, 'utf8'))) loi.push('web/_headers thiếu Content-Security-Policy')
+if (!coWeb) { /* repo chỉ còn app: không có CSP web để kiểm */ } else if (!existsSync(headers) || !/Content-Security-Policy:/.test(readFileSync(headers, 'utf8'))) loi.push('web/_headers thiếu Content-Security-Policy')
 else if (/^\s*Content-Security-Policy:.*unsafe-eval/m.test(readFileSync(headers, 'utf8'))) loi.push('web/_headers: CSP không được có unsafe-eval')
 else if (/^\s*Content-Security-Policy:.*unsafe-inline/m.test(readFileSync(headers, 'utf8'))) loi.push("web/_headers: CSP không được có 'unsafe-inline' (tách mã / kiểu nội tuyến ra tệp)")
 
@@ -136,7 +139,7 @@ if (existsSync(trangChu)) {
   ]
   for (const [mau, ten] of can) if (!mau.test(h)) loi.push(`web/index.html: thiếu ${ten}`)
 }
-for (const t of ['favicon.ico', 'favicon-96x96.png', 'apple-touch-icon.png', 'og-image.png', 'site.webmanifest',
+for (const t of !coWeb ? [] : ['favicon.ico', 'favicon-96x96.png', 'apple-touch-icon.png', 'og-image.png', 'site.webmanifest',
   'android-chrome-192x192.png', 'android-chrome-512x512.png', 'android-chrome-maskable-192x192.png', 'android-chrome-maskable-512x512.png']) {
   if (!existsSync(join(WEB, t))) loi.push(`web/${t}: thiếu tài sản bắt buộc (node tools/sinh-thuong-hieu.mjs ở tsumind-game-kit)`)
 }
@@ -156,7 +159,7 @@ if (coGitleaks) {
   // Lịch sử commit + thay đổi chưa commit (kể cả đã stage). Không quét node_modules.
   const coCommit = spawnSync('git', ['rev-parse', '--verify', '-q', 'HEAD'], { encoding: 'utf8' }).status === 0
   // 'dir web' bắt cả tệp chưa track (repo mới, trước lần git add đầu tiên).
-  const luot = [['dir', WEB], ['git', '--pre-commit', '--staged'], ['git', '--pre-commit']]
+  const luot = [...(coWeb ? [['dir', WEB]] : []), ['git', '--pre-commit', '--staged'], ['git', '--pre-commit']]
   if (coCommit) luot.push(['git'])
   for (const thamSo of luot) {
     const dich = thamSo[0] === 'dir' ? [] : [GOC]
@@ -171,4 +174,4 @@ if (loi.length) {
   console.error(`\nkiem-tra: ${loi.length} lỗi`)
   process.exit(1)
 }
-console.log(`kiem-tra: đạt (${tepWeb.length} tệp web, ${canhBao.length} cảnh báo)`)
+console.log(`kiem-tra: đạt (${chiApp ? 'repo chỉ còn app, bỏ nhóm kiểm web' : `${tepWeb.length} tệp web`}, ${canhBao.length} cảnh báo)`)
