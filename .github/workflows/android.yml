@@ -32,6 +32,9 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Không bước nào đẩy git: không để token nằm trong .git/config suốt job (rà làn C 25/12/2026).
+          persist-credentials: false
 
       # Cache Gradle (TESTING_QUALITY.md mục 6.1): không cache thì Maven Central dễ trả 429.
       - name: JDK 21 (Temurin) + cache Gradle
@@ -53,13 +56,15 @@ jobs:
         run: |
           git clone --quiet --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          # Thẻ của flutter/flutter là thẻ nhẹ, dời được: chốt đúng commit của 3.50.3 (rà làn C 25/12/2026).
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = 493b58a7f990b9f69491a0116208c713946ece77
           "$RUNNER_TEMP/flutter/bin/flutter" --disable-analytics
           "$RUNNER_TEMP/flutter/bin/flutter" --version
 
       - name: Cài phụ thuộc
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
-      - name: Bản sao gói khung không bị sửa tay
+      - name: Bản sao gói khung có ghi nguồn (NGUON.txt)
         run: test -f goi/tsumind_game_kit/NGUON.txt
 
       - name: Phân tích (cảnh báo và info đều chặn)
