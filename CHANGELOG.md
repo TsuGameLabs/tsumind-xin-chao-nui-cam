@@ -4,6 +4,13 @@
 
 ## [Chưa phát hành]
 
+### Thêm
+- App Android `app/` (Flutter 3.50.3, `com.tsumind.xinchaonuicam`, ADR-0002 game-kit Phase G5): giữ luật bản web (lưới 5x5, thả
+  theo cột, gộp nhóm ≥ 2 ô cùng cấp liền kề tại ô vừa thả, chuỗi gộp, hàng đợi 3 ô 80/20, ô giữ, Tượng Di Lặc nằm lại trên bàn),
+  7 biểu tượng Núi Cấm từ ảnh bản web, hoạt ảnh rơi/hút/nảy lên cấp, bộ sưu tập khám phá, kỷ lục, tự dừng khi rời app, không quyền
+  mạng. Hoàn tác giới hạn 3 lần; sao theo số Tượng Di Lặc (1/4/7) - đặt theo mô phỏng 40 ván (ngẫu nhiên trung vị 2, tham lam 5).
+  16 test (12 luật + 4 giao diện, có kiểm giao diện khớp lõi sau từng lần chạm). CI `android.yml`.
+
 ### Đổi
 - Đổi tên TsuDEV → TsuMIND (TM7, 01/12/2026): khung `tsumind-*` (chân trang, lõi game, biểu tượng TsuMIND), `<head>` sinh bởi `chuan-hoa-tsumind.py` (tiêu đề `| TsuMIND`), README / giấy phép / `package.json` `@tsumind/*`, kiểm tên nghiêm thoát 0 (ngoại lệ ở `allowlist-legacy.txt`). Tên miền giữ `*.tsudev.com` tới khi `tsumind.com` trả 200 (`docs/PLAN.md` Phase TM7b).
 
