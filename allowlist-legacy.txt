@@ -10,7 +10,6 @@
 ^scripts/sync-standards.sh:
 ^scripts/check-standards.sh:
 # Token sinh tự động từ bộ quy ước (tiêu đề tệp do trung tâm đặt; đồng bộ từ khung game-kit).
-^web/shared/tokens.css:2:
 # Tên miền cũ còn phục vụ tới khi tsumind.com trả 200 (B9; game-kit danh-muc.json mien.hien_hanh). JSON / giấy phép
 # không ghi được chú thích tại chỗ.
 ^LICENSE:[0-9]*:(https://tsudev\.com)

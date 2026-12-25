@@ -4,14 +4,13 @@
   "private": true,
   "type": "module",
   "description": "Trò chơi khám phá vùng Núi Cấm (An Giang): ghép các ô cùng cấp trên lưới để nâng dần lên các biểu tượng của Núi Cấm. Phù hợp trẻ em, đồ hoạ tươi sáng, âm thanh nhẹ nhàng.",
-  "homepage": "https://tsudev.com",
+  "homepage": "https://game.tsumind.com/xin-chao-nui-cam/",
   "author": "TsuMIND",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "dev": "node tools/serve.mjs web 4100",
     "kiem-tra": "node tools/kiem-tra.mjs --day-du",
     "check-standards": "./scripts/check-standards.sh",
     "prepare": "git config core.hooksPath .githooks"

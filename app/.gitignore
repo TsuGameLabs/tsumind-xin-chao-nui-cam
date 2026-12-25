@@ -47,5 +47,5 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Ảnh PNG gốc do tool/chup_anh_test.dart sinh (bản WebP thu nhỏ nằm ở web/anh/ của trang giới thiệu).
+# Ảnh PNG gốc do tool/chup_anh_test.dart sinh (bản WebP thu nhỏ nằm ở trang/xin-chao-nui-cam/anh/ của tsumind-game-kit, chép bằng `sinh-gioi-thieu.mjs --lay-anh`).
 /tool/anh/

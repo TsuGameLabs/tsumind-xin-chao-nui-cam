@@ -31,17 +31,17 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 
 ### B.1. Repo này là gì
 
-- **Loại**: website (game web tĩnh, chạy trọn trong trình duyệt)
-- **Stack**: HTML + CSS + JavaScript thuần (canvas / DOM), không bước build
-- **Hạng sản phẩm**: C - ngoại tuyến. **Mức phân loại dữ liệu cao nhất**: D0 (không dữ liệu cá nhân; điểm chỉ ở `localStorage`)
-- **Hình trạng thư mục**: A - ứng dụng đơn, với `web/` là gốc phục vụ (xem B.4)
+- **Loại**: app Android (ADR-0002 game-kit); trang giới thiệu ở `game.tsumind.com/xin-chao-nui-cam/` do game-kit dựng (ADR-0003)
+- **Stack**: Flutter 3.50.3 / Dart (`app/`); bản web cũ đã gỡ 26/12/2026, còn trong lịch sử git
+- **Hạng sản phẩm**: C - ngoại tuyến. **Mức phân loại dữ liệu cao nhất**: D0 (không dữ liệu cá nhân; điểm chỉ lưu trên máy)
+- **Hình trạng thư mục**: A - ứng dụng đơn, mã ở `app/` (xem B.4)
 - **Người liên hệ khi có sự cố**: chủ project TsuMIND
 
 ### B.2. Chạy trong 5 phút
 
 ```bash
 cd app && flutter pub get && flutter analyze --fatal-infos && flutter test   # app Android (ADR-0002 game-kit)
-npm run prepare && npm run dev     # bản web cũ, http://127.0.0.1:4100/ (chờ thay bằng trang giới thiệu)
+npm run prepare                    # bật hook pre-commit (một lần sau khi clone)
 npm run kiem-tra && npm run check-standards
 ```
 
@@ -49,10 +49,9 @@ npm run kiem-tra && npm run check-standards
 
 | Vùng | Chủ sở hữu |
 | --- | --- |
-| `app/` (trừ `app/goi/`), `web/` (trừ `web/shared/`), `docs/`, `logs/` | phiên làm việc của repo này |
+| `app/` (trừ `app/goi/`), `brand/`, `docs/`, `logs/` | phiên làm việc của repo này |
 | `app/goi/tsumind_game_kit/` | `TsuGameLabs/tsumind-game-kit` (`goi/`) - chỉ đồng bộ bằng `tools/dong-bo-goi-flutter.mjs` |
-| `web/shared/`, `tools/serve.mjs`, `tools/kiem-tra.mjs`, `.githooks/`, `.github/workflows/standards.yml`, `.gitignore`, `.gitattributes`, `.editorconfig`, `SECURITY.md` | `TsuGameLabs/tsumind-game-kit` (khung/) - sửa ở đó rồi `dong-bo-khung --apply` |
-| `web/favicon*`, `web/apple-touch-icon.png`, `web/android-chrome-*`, `web/og-image.png`, `web/site.webmanifest` | sinh bởi `tsumind-game-kit/tools/sinh-thuong-hieu.mjs` - không sửa tay |
+| `tools/serve.mjs`, `tools/kiem-tra.mjs`, `.githooks/`, `.github/workflows/standards.yml`, `.gitignore`, `.gitattributes`, `.editorconfig`, `SECURITY.md` | `TsuGameLabs/tsumind-game-kit` (khung/) - sửa ở đó rồi `dong-bo-khung --apply` |
 | `.standards/`, `scripts/*-standards.sh`, `.standards-version` | `tsumind-org/tsumind-standards` - chỉ đồng bộ |
 
 ### B.4. Điểm lệch chuẩn đã biết
@@ -60,9 +59,7 @@ npm run kiem-tra && npm run check-standards
 | Lệch ở đâu | Vì sao | Kế hoạch |
 | --- | --- | --- |
 | Repo ở org `TsuGameLabs`, không ở `tsumind-org` (`AGENTS.md` mục 4) | Chủ project chọn org riêng cho mảng game (chat 12/11/2026) | Giữ; ghi nhận ở `tsumind-game-kit/README.md` |
-| Gốc phục vụ là `web/`, không phải `src/` (`PROJECT_STRUCTURE.md` mục 1) | Game tĩnh deploy thẳng thư mục, không bước build | Giữ cho tới khi game cần bước build |
-| Giao diện game còn màu riêng ngoài token (`DESIGN_SYSTEM.md`) | Mã kế thừa; token TsuMIND đã nạp, nút chung (`shared/ui-system.css`) đã nối token | Chuyển dần màu cứng sang token - việc trong `logs/STATE.md` |
-| Chưa có bộ chọn giao diện Sáng / Ấm / Tối (`ECOSYSTEM_IDENTITY.md` mục 4.1, SHOULD) | Game có nền riêng; chân trang dùng chế độ Tối cố định | Đánh giá khi làm lại giao diện |
+| Mã ở `app/` (Flutter), không phải `src/` (`PROJECT_STRUCTURE.md` mục 1) | Bố cục chuẩn của Flutter | Giữ |
 
 ### B.5. Việc riêng của repo cần biết trước khi sửa
 
