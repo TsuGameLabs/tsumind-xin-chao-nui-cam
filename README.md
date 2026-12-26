@@ -10,7 +10,7 @@ Một sản phẩm của [TsuMIND](https://tsudev.com) (thương hiệu trò ch�
 - **Thể loại**: Trò chơi khám phá
 - **Trang giới thiệu**: https://game.tsumind.com/xin-chao-nui-cam/ (dựng từ `TsuGameLabs/tsumind-game-kit`, ADR-0003). Tên miền cũ
   `xin-chao-nui-cam.tsumind.com` / `xin-chao-nui-cam.tsudev.com` chuyển hướng 301 về đó (26/12/2026). <!-- TMNC-EXCEPTION: tên miền cũ đang chuyển hướng (D-07) -->
-- **Tải app**: sắp ra mắt - APK ký sẽ ở repo công khai `TsuGameLabs/tsumind-xin-chao-nui-cam-releases` (kèm `SHA256SUMS.txt`)
+- **Tải app**: https://github.com/TsuGameLabs/tsumind-xin-chao-nui-cam-releases/releases/latest (APK ký, kèm `SHA256SUMS.txt`)
 - **Repo**: `TsuGameLabs/tsumind-xin-chao-nui-cam` (private) - danh mục chung ở `TsuGameLabs/tsumind-game-kit`.
 
 ## App Android (ADR-0002 game-kit: app cài đặt, Android trước)
@@ -59,7 +59,8 @@ tools/, .githooks/   công cụ + hook (đồng bộ từ tsumind-game-kit)
 ## Phát hành
 
 CI (`.github/workflows/android.yml`) dựng APK tách ABI trên mỗi lượt `main`; chủ dự án ký ngoại tuyến và đăng lên
-`TsuGameLabs/tsumind-xin-chao-nui-cam-releases` bằng `tools/ky-phat-hanh-apk.sh` của game-kit (`docs/PHAT_HANH.md` ở đó).
+`TsuGameLabs/tsumind-xin-chao-nui-cam-releases` bằng `tools/ky-phat-hanh-apk.sh` của game-kit (`docs/PHAT_HANH.md` ở đó). Dấu vân tay
+chứng chỉ ký (SHA-256): `5D:AB:11:2E:7E:A8:3B:B4:AD:B3:2D:EA:AC:8C:09:1D:ED:D9:69:7F:C8:CB:89:72:2A:EF:9C:39:E8:7D:1A:D5`.
 Phiên bản và CHANGELOG theo `.standards/docs/VERSIONING.md`.
 
 Bảo mật: `SECURITY.md`. Ghi công: `NOTICE.md`. Giấy phép: `LICENSE`.
