@@ -28,3 +28,22 @@ Nguồn: TsuGameLabs/tsumind-game-kit `docs/adr/0002-tro-choi-la-app-android-tru
 - [x] Gỡ `web/` (26/12/2026, ADR-0003 game-kit mục 4.4 sửa 26/12/2026 - chưa có người chơi thật nên không chờ APK đầu tiên): trang giới thiệu ở `game.tsumind.com/xin-chao-nui-cam/`, giữ trong lịch sử git.
 - [ ] Cổng phát hành (ADR-0002 mục 3.4): chơi thử trên máy thật/giả lập, ảnh chụp app thật, `app-integrity.json` `platforms: ["android"]`,
       ghi ngày đạt cổng vào `docs/ARCHITECTURE.md`. Khoá ký phát hành: chỉ chủ dự án (Environment duyệt tay).
+
+## Phase G8 - Giao diện riêng, bản 1.1.0 (phiếu game-kit BG-0043, chủ dự án 27/12/2026)
+
+Lỗi thấy ở bản 1.0.0 (P1 nặng nhất):
+
+| Mức | Lỗi | Xử lý |
+| --- | --- | --- |
+| P1 | Chữ in sẵn trong ảnh ô không đọc được ở cỡ ô trên bàn | Hình không chữ cho ô, tranh gốc chỉ ở bộ sưu tập |
+| P1 | Chế độ Tối: màu nhấn đậm trên nền tối, dưới 4,5:1 | Sửa ở gói chung |
+| P1 | Cỡ chữ 2,0 trên 4,7 inch: hộp thoại tràn | Sửa ở gói chung |
+| P2 | Biểu tượng thanh trạng thái trắng trên nền sáng | Sửa ở gói chung |
+| P2 | Mở đầu trống, chung khuôn với 4 game kia; ô khoá là đĩa xám | Đường lên núi, bóng hình |
+
+- [x] Dựng giao diện mới + test: 5 cỡ màn x 3 cỡ chữ, vùng chạm, nhãn trợ năng, màn thấp, giảm chuyển động (29/12/2026).
+- [x] Chạy bản release trên giả lập Android 7.0 (khoảng 170 lượt thả, không lỗi) và mở được trên Android 16 (29/12/2026).
+- [ ] Chủ dự án xem ảnh trước/sau (PR #23) rồi mới gộp.
+- [ ] Máy thật (chủ dự án): khởi động lạnh ≤ 2 giây, 60 khung hình/giây, TalkBack. Giả lập máy LM không đo được: thiếu RAM, riêng
+      ứng dụng Cài đặt đã mất 3,6-4,9 giây.
+- [ ] Sau khi gộp: ảnh mới lên `game.tsumind.com`, chủ dự án ký + đăng 1.1.0.

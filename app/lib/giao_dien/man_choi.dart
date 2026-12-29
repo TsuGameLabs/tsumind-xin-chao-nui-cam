@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 import '../loi/van_ghep.dart';
+import 'canh_nui.dart';
+import 'ket_qua.dart';
 import 'o_bieu_tuong.dart';
 import 'tuy_chon.dart';
 
@@ -32,6 +35,9 @@ class _ManChoiState extends State<ManChoi> {
   ({String chu, int ma})? _bang;
   int _maBang = 0;
 
+  /// Chùm hạt sáng của vòng ghép gần nhất: (chỉ số ô đích, cấp vừa tạo).
+  ({int ma, List<(int, int)> o})? _hat;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -51,6 +57,7 @@ class _ManChoiState extends State<ManChoi> {
     _hut = const {};
     _dangDien = false;
     _bang = null;
+    _hat = null;
   }
 
   Duration _tl(int ms) =>
@@ -86,6 +93,7 @@ class _ManChoiState extends State<ManChoi> {
         };
         _banHien = k.ban;
         if (k.diemCong > 0) {
+          _hat = (ma: _maBang + 1, o: [for (final d in k.hut.values.toSet()) (d, k.ban[d]!.cap)]);
           final capMoi = k.ban.whereType<O>().fold(0, (m, o) => o.cap > m ? o.cap : m);
           if (tc.kham(capMoi)) {
             _baoBang('Khám phá mới: ${tenCap[capMoi - 1]}');
@@ -128,18 +136,7 @@ class _ManChoiState extends State<ManChoi> {
     final kq = KetQuaLuot(diem: _van.diem, sao: _van.sao, giay: 0, luot: _van.capCaoNhat, ngay: DateTime.now());
     final moi = await dv.kyLuc.ghi(0, kq);
     if (!mounted) return;
-    final chon = await moKetQua(
-      context,
-      tieuDe: 'Đầy bàn rồi!',
-      sao: kq.sao,
-      kyLucMoi: moi,
-      coCapTiep: false,
-      soLieu: [
-        ('Điểm', '${_van.diem}'),
-        ('Biểu tượng cao nhất', tenCap[_van.capCaoNhat - 1]),
-        ('Tượng Di Lặc', '${_van.soDiLac}  (3 sao: ≥ 7)'),
-      ],
-    );
+    final chon = await moKetQuaNui(context, diem: _van.diem, capCaoNhat: _van.capCaoNhat, soDiLac: _van.soDiLac, sao: kq.sao, kyLucMoi: moi);
     _dangMoHop = false;
     if (!mounted) return;
     switch (chon) {
@@ -171,128 +168,211 @@ class _ManChoiState extends State<ManChoi> {
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final mau = Theme.of(context).colorScheme;
+    final mau = MauNui.cua(context);
     return PopScope(
       canPop: !_daChoi || _van.het,
       onPopInvokedWithResult: (daPop, _) {
         if (!daPop) unawaited(_moTamDung());
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Xin Chào Núi Cấm'),
-          actions: [
-            IconButton(tooltip: 'Tạm dừng', onPressed: _daChoi && !_van.het ? _moTamDung : null, icon: const Icon(Icons.pause_rounded)),
-          ],
-        ),
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    OSoLieu(nhan: 'Điểm', giaTri: '${_van.diem}', bieuTuong: Icons.emoji_events_outlined),
-                    OSoLieu(nhan: 'Cao nhất', giaTri: '${_van.capCaoNhat}/$capToiDa', bieuTuong: Icons.terrain_rounded),
-                    OSoLieu(nhan: 'Di Lặc', giaTri: '${_van.soDiLac}', bieuTuong: Icons.self_improvement_rounded),
-                  ],
-                ),
-              ),
-              _hangDoi(tt, mau),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                  child: LayoutBuilder(builder: (context, k) => _veBan(k.biggest, mau, tt)),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                child: FilledButton.tonalIcon(
-                  onPressed: _van.coTheHoanTac && !_dangDien ? _hoanTac : null,
-                  icon: const Icon(Icons.undo_rounded),
-                  label: Text('Hoàn tác (${_van.hoanTacCon})'),
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                ),
-              ),
-            ],
+      child: NenNui(
+        chanTroi: 0.7,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: SafeArea(
+            child: LayoutBuilder(builder: (context, k) {
+              if (k.maxWidth > k.maxHeight) {
+                return Row(children: [
+                  Expanded(
+                    flex: 2,
+                    child: Center(
+                      child: SingleChildScrollView(
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [_thanhTren(mau), _chuoi(mau), _nutHoanTac(mau)]),
+                      ),
+                    ),
+                  ),
+                  Expanded(flex: 3, child: Padding(padding: const EdgeInsets.all(8), child: _khuChoi(mau))),
+                ]);
+              }
+              return Column(children: [
+                _thanhTren(mau),
+                _chuoi(mau),
+                Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(6, 6, 6, 4), child: _khuChoi(mau))),
+                _nutHoanTac(mau),
+              ]);
+            }),
           ),
         ),
       ),
     );
   }
 
-  Widget _hangDoi(TextTheme tt, ColorScheme mau) {
-    Widget nhan(String s) => Text(s, style: tt.labelMedium?.copyWith(color: mau.onSurfaceVariant));
+  Widget _thanhTren(MauNui mau) {
+    final tt = Theme.of(context).textTheme;
+    final tot = DichVuGame.cua(context).kyLuc.tot(0)?.diem ?? 0;
+    final nut = IconButton.styleFrom(backgroundColor: mau.the, foregroundColor: mau.chu, disabledBackgroundColor: mau.the, minimumSize: const Size.square(48));
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              nhan('Tiếp theo'),
-              const SizedBox(height: 4),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  AnimatedSwitcher(
-                    duration: _tl(180),
-                    transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-                    child: SizedBox.square(key: ValueKey('ke-${_van.ke}-${_van.diem}-${_van.ban.where((o) => o != null).length}'), dimension: 64, child: OBieuTuong(cap: _van.ke)),
-                  ),
-                  const SizedBox(width: 8),
-                  for (final c in _van.hangDoi.skip(1))
-                    Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: SizedBox.square(dimension: 36, child: OBieuTuong(cap: c, huyHieu: false)),
-                    ),
-                ],
-              ),
-            ],
-          ),
-          const Spacer(),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              nhan('Giữ - chạm để đổi'),
-              const SizedBox(height: 4),
-              Semantics(
-                button: true,
-                label: _van.giu == null ? 'Ô giữ trống. Chạm để cất ô tiếp theo' : 'Ô giữ: ${tenCap[_van.giu! - 1]}. Chạm để đổi với ô tiếp theo',
-                child: InkWell(
-                  onTap: _dangDien || _van.het ? null : _doiGiu,
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    width: 64,
-                    height: 64,
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: mau.outlineVariant, width: 2),
-                    ),
-                    child: _van.giu == null
-                        ? Icon(Icons.swap_horiz_rounded, color: mau.outline)
-                        : ExcludeSemantics(child: OBieuTuong(cap: _van.giu!, huyHieu: false)),
-                  ),
+          IconButton(tooltip: 'Về màn chính', style: nut, onPressed: () => unawaited(Navigator.of(context).maybePop()), icon: const Icon(Icons.arrow_back_rounded)),
+          Expanded(
+            child: Semantics(
+              label: 'Điểm ${_van.diem}. Kỷ lục ${max(tot, _van.diem)}',
+              excludeSemantics: true,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('${_van.diem}', style: tt.displaySmall?.copyWith(color: mau.chu, fontWeight: FontWeight.w900, height: 1, fontFeatures: const [FontFeature.tabularFigures()])),
+                    Text(tot > _van.diem ? 'Kỷ lục $tot' : (tot > 0 && _van.diem > tot ? 'Kỷ lục mới' : 'Điểm'), style: tt.labelLarge?.copyWith(color: mau.chu, fontWeight: FontWeight.w700)),
+                  ],
                 ),
               ),
+            ),
+          ),
+          IconButton(tooltip: 'Tạm dừng', style: nut, onPressed: _daChoi && !_van.het ? _moTamDung : null, icon: const Icon(Icons.pause_rounded)),
+        ],
+      ),
+    );
+  }
+
+  /// Chuỗi bảy biểu tượng: cho biết hai ô này ghép ra ô nào và ván này đã lên tới đâu.
+  Widget _chuoi(MauNui mau) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: Semantics(
+          label: 'Cao nhất ván này: ${tenCap[_van.capCaoNhat - 1]}, cấp ${_van.capCaoNhat} trên $capToiDa. Tượng Di Lặc: ${_van.soDiLac}',
+          excludeSemantics: true,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: mau.the, borderRadius: BorderRadius.circular(26), border: Border.all(color: mau.vienThe)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                child: Row(
+                  children: [
+                    for (var c = 1; c <= capToiDa; c++) ...[
+                      if (c > 1) Icon(Icons.chevron_right_rounded, size: 14, color: mau.bong),
+                      Expanded(child: SizedBox(height: 36, child: Center(child: OBieuTuong(cap: c, khoa: c > _van.capCaoNhat, huyHieu: false)))),
+                    ],
+                    SizedBox(
+                      width: 34,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('×${_van.soDiLac}', style: TextStyle(color: mau.chu, fontWeight: FontWeight.w800, fontSize: 16)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  Widget _nutHoanTac(MauNui mau) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: FilledButton.icon(
+          onPressed: _van.coTheHoanTac && !_dangDien ? _hoanTac : null,
+          icon: const Icon(Icons.undo_rounded),
+          label: Text('Hoàn tác (${_van.hoanTacCon})'),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(200, 52),
+            backgroundColor: mau.the,
+            foregroundColor: mau.chu,
+            disabledBackgroundColor: mau.the.withValues(alpha: 0.75),
+            disabledForegroundColor: mau.bong,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26), side: BorderSide(color: mau.vienThe)),
+          ),
+        ),
+      );
+
+  /// Mái chùa (ô tiếp theo, ô giữ) liền trên bàn, lớn hết chỗ có được.
+  Widget _khuChoi(MauNui mau) => LayoutBuilder(builder: (context, k) {
+        final cao = k.maxHeight, rong = k.maxWidth;
+        final mai = (cao * 0.2).clamp(92.0, 124.0);
+        final canh = max(120.0, min(rong - 12, cao - mai));
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(width: canh + 12, height: mai, child: CustomPaint(painter: const MaiChua(), child: _trenMai(canh))),
+              _veBan(canh, mau, Theme.of(context).textTheme),
             ],
+          ),
+        );
+      });
+
+  Widget _trenMai(double canh) {
+    Widget nhan(String s) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(s, maxLines: 1, style: const TextStyle(color: MauNui.kem, fontSize: 13, fontWeight: FontWeight.w700)),
+        );
+    Widget cot(String s, Widget o) => Expanded(
+          child: Column(
+            children: [
+              SizedBox(height: 20, child: nhan(s)),
+              Expanded(child: Center(child: o)),
+            ],
+          ),
+        );
+    return Padding(
+      padding: EdgeInsets.fromLTRB(canh * 0.12, 13, canh * 0.12, 10),
+      child: Row(
+        children: [
+          cot(
+            'Sau đó',
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (final c in _van.hangDoi.skip(1)) Flexible(child: Padding(padding: const EdgeInsets.all(2), child: SizedBox.square(dimension: 36, child: OBieuTuong(cap: c, huyHieu: false)))),
+              ],
+            ),
+          ),
+          cot(
+            'Tiếp theo',
+            AnimatedSwitcher(
+              duration: _tl(180),
+              transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+              child: SizedBox.square(
+                key: ValueKey('ke-${_van.ke}-${_van.diem}-${_van.ban.where((o) => o != null).length}'),
+                dimension: 72,
+                child: OBieuTuong(cap: _van.ke),
+              ),
+            ),
+          ),
+          cot(
+            'Giữ',
+            Semantics(
+              button: true,
+              label: _van.giu == null ? 'Ô giữ trống. Chạm để cất ô tiếp theo' : 'Ô giữ: ${tenCap[_van.giu! - 1]}. Chạm để đổi với ô tiếp theo',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _dangDien || _van.het ? null : _doiGiu,
+                child: Container(
+                  width: 58,
+                  height: 58,
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: MauNui.ngoiDam, border: Border.all(color: MauNui.vang, width: 2)),
+                  child: _van.giu == null
+                      ? const Icon(Icons.swap_horiz_rounded, color: MauNui.kem)
+                      : ExcludeSemantics(child: OBieuTuong(cap: _van.giu!, huyHieu: false)),
+                ),
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _veBan(Size vung, ColorScheme mau, TextTheme tt) {
-    const khe = 6.0;
-    final canh = vung.shortestSide;
+  Widget _veBan(double canh, MauNui mau, TextTheme tt) {
+    const khe = 4.0;
+    final loi = Theme.of(context).colorScheme.error;
     final s = (canh - khe * (kichThuoc + 1)) / kichThuoc;
     Offset viTri(int i) => Offset(khe + (i % kichThuoc) * (s + khe), khe + (i ~/ kichThuoc) * (s + khe));
     final truot = _tl(200);
-    return Center(
-      child: SizedBox.square(
+    return SizedBox.square(
         dimension: canh,
         child: Stack(
           clipBehavior: Clip.none,
@@ -300,8 +380,9 @@ class _ManChoiState extends State<ManChoi> {
             Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFBFE6F5), Color(0xFFD9F0D2)]),
-                  borderRadius: BorderRadius.circular(20),
+                  color: mau.banNen,
+                  border: Border.all(color: MauNui.ngoiDam, width: 3),
+                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(18)),
                 ),
               ),
             ),
@@ -319,13 +400,13 @@ class _ManChoiState extends State<ManChoi> {
                     key: ValueKey('cot-$c'),
                     behavior: HitTestBehavior.opaque,
                     onTap: () => unawaited(_tha(c)),
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 0, end: _cotRung == c ? 1 : 0),
-                      duration: _tl(320),
-                      builder: (context, t, _) => DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: Color.lerp(Colors.white.withValues(alpha: 0.18), mau.error.withValues(alpha: 0.25), t),
-                          borderRadius: BorderRadius.circular(14),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(3, 6, 3, 6),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: _cotRung == c ? 1 : 0),
+                        duration: _tl(320),
+                        builder: (context, t, _) => DecoratedBox(
+                          decoration: BoxDecoration(color: Color.lerp(mau.cot, loi, t * 0.5), borderRadius: BorderRadius.circular(16)),
                         ),
                       ),
                     ),
@@ -367,11 +448,23 @@ class _ManChoiState extends State<ManChoi> {
                       duration: _tl(230),
                       curve: Curves.easeInQuad,
                       builder: (context, t, child) => Transform.translate(offset: Offset(0, -t * (viTri(i).dy + s)), child: child),
-                      child: AnimatedSwitcher(
-                        duration: _tl(260),
-                        transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.elasticOut), child: c),
-                        child: OBieuTuong(key: ValueKey('cap-${o.cap}'), cap: o.cap),
-                      ),
+                      child: NayKhiLenCap(cap: o.cap, thoiLuong: _tl(320), child: OBieuTuong(cap: o.cap)),
+                    ),
+                  ),
+                ),
+            if (_hat case final h?)
+              for (final (o, cap) in h.o)
+                Positioned(
+                  left: viTri(o).dx - s * 0.5,
+                  top: viTri(o).dy - s * 0.5,
+                  width: s * 2,
+                  height: s * 2,
+                  child: IgnorePointer(
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey('hat-${h.ma}-$o'),
+                      tween: Tween(begin: 0, end: 1),
+                      duration: _tl(650),
+                      builder: (_, t, _) => CustomPaint(painter: _HatSang(t, MauNui.dia[cap - 1])),
                     ),
                   ),
                 ),
@@ -391,10 +484,10 @@ class _ManChoiState extends State<ManChoi> {
                     ),
                     child: Center(
                       child: DecoratedBox(
-                        decoration: BoxDecoration(color: mau.primary, borderRadius: BorderRadius.circular(24)),
+                        decoration: BoxDecoration(color: MauNui.ngoi, borderRadius: BorderRadius.circular(24), border: Border.all(color: MauNui.vang, width: 2)),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          child: Text(b.chu, style: tt.titleMedium?.copyWith(color: mau.onPrimary, fontWeight: FontWeight.w800)),
+                          child: Text(b.chu, textAlign: TextAlign.center, style: tt.titleMedium?.copyWith(color: MauNui.kem, fontWeight: FontWeight.w800)),
                         ),
                       ),
                     ),
@@ -403,7 +496,34 @@ class _ManChoiState extends State<ManChoi> {
               ),
           ],
         ),
-      ),
-    );
+      );
   }
+}
+
+/// Vòng sáng và hạt bung ra khi ghép; t = 1 thì không vẽ gì.
+class _HatSang extends CustomPainter {
+  _HatSang(this.t, this.mau);
+  final double t;
+  final Color mau;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    if (t >= 1) return;
+    final tam = s.center(Offset.zero), r = s.width / 2, mo = 1 - t;
+    canvas.drawCircle(
+      tam,
+      r * (0.45 + 0.4 * t),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5 * mo
+        ..color = MauNui.vang.withValues(alpha: mo),
+    );
+    for (var i = 0; i < 10; i++) {
+      final g = i * pi / 5 + 0.3, d = r * (0.4 + 0.6 * Curves.easeOut.transform(t));
+      canvas.drawCircle(tam + Offset(cos(g), sin(g)) * d, r * (i.isEven ? 0.09 : 0.06) * mo, Paint()..color = (i.isEven ? MauNui.vang : mau).withValues(alpha: mo));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HatSang cu) => cu.t != t || cu.mau != mau;
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Token màu TsuMIND (`DESIGN_SYSTEM.md` bộ quy ước): Sáng không dùng trắng tinh, Tối không dùng đen tuyệt đối.
@@ -34,12 +35,14 @@ class TokenTsuMind {
 ThemeData taoChuDe({required Brightness doSang, Color? mauNhan}) {
   final sang = doSang == Brightness.light;
   final nhan = mauNhan ?? (sang ? TokenTsuMind.nhanSang : TokenTsuMind.nhanToi);
-  final scheme = ColorScheme.fromSeed(
+  final goc = ColorScheme.fromSeed(
     seedColor: nhan,
     brightness: doSang,
     surface: sang ? TokenTsuMind.beMatSang : TokenTsuMind.beMatToi,
-  ).copyWith(
-    primary: nhan,
+  );
+  final scheme = goc.copyWith(
+    // Nền Tối: màu nhấn của game thường là tông đậm, chữ/biểu tượng cùng màu không đạt 4,5:1 - dùng tông sáng sinh từ nó.
+    primary: sang || mauNhan == null ? nhan : goc.primary,
     error: TokenTsuMind.loi,
     outline: sang ? TokenTsuMind.vienSang : TokenTsuMind.vienToi,
     onSurface: sang ? TokenTsuMind.chuSang : TokenTsuMind.chuToi,
@@ -57,6 +60,8 @@ ThemeData taoChuDe({required Brightness doSang, Color? mauNhan}) {
       foregroundColor: scheme.onSurface,
       elevation: 0,
       centerTitle: true,
+      // Nền trong suốt làm Flutter tưởng AppBar tối và vẽ biểu tượng thanh trạng thái màu trắng trên nền Sáng.
+      systemOverlayStyle: (sang ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light).copyWith(statusBarColor: Colors.transparent),
       titleTextStyle: base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700, color: scheme.onSurface),
     ),
     cardTheme: CardThemeData(
