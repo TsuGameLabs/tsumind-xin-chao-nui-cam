@@ -16,12 +16,16 @@
 # "kind": "event-web" (web sự kiện riêng tư có máy chủ, ADR-0028, phiếu XD-0026): bắt buộc "adr" trỏ tệp của repo có nhắc ADR-0028;
 #   đích máy chủ/trình duyệt khai ở "server_egress": [{"hosts": [...], "from": "server|browser|server+browser", "purpose": "..."}];
 #   "update_hosts" (nguồn chính của trang) được rỗng. "server_egress" bị từ chối ở mọi kind khác.
+# "kind": "hub-web" (website chính, ADR-0054, phiếu XD-0094): "server_egress" như event-web, nhưng từng máy chủ và "from" phải khớp bảng mục 4
+#   ADR-0054 (so đúng tên, không tính tên miền con); "update_hosts" chỉ tsumind.com/tsudev.com; mọi danh sách mở khác rỗng; "scan_exclude" chỉ công cụ dựng; mục có api.telegram.org phải có "redaction_test": tệp kiểm thử.
 # "org_identity" (app công vụ dùng định danh đơn vị chủ quản, ADR-0035, phiếu XD-0068; chỉ "kind": "app"): {"adr": tệp của repo nhắc
 #   ADR-0035, "issuer": máy chủ OIDC, "egress": [{"hosts": [...], "purpose": "..."}]}; product + miền đơn vị phải có ở bảng mục 4 ADR-0035.
 # "signed_feed" (dữ liệu dùng chung có chữ ký, sửa từ trang quản trị riêng, ADR-0037, phiếu XD-0075; chỉ "kind": "app"): {"adr": tệp
 #   của repo nhắc ADR-0037, "hosts": [máy chủ phát], "purpose": "..."}; product + máy chủ phải có ở bảng mục 4 ADR-0037.
 # "org_workspace" (hệ thống làm việc nhóm của tổ chức, ADR-0044, phiếu XD-0088; chỉ "kind": "app"): {"adr": tệp của repo nhắc ADR-0044,
 #   "hosts": [máy chủ API], "purpose": "...", "push_wake": {"provider": "fcm", "purpose": "..."}}; product + máy chủ phải có ở bảng mục 4 ADR-0044.
+# "map_tiles" (ô bản đồ từ máy chủ riêng của hệ, ADR-0057; chỉ "kind": "app"): {"adr": tệp của repo nhắc ADR-0057, "hosts": [máy chủ bản đồ],
+#   "purpose": "..."}; product + máy chủ phải có ở bảng mục 4 ADR-0057.
 # Mã thoát: 0 đạt, 1 có vi phạm, 2 tệp khai sai/thiếu (fail-closed).
 # Giới hạn: không bắt được URL ghép chuỗi hay mã nhị phân - bổ sung bằng test chế độ máy bay + đo proxy (ADR-0008).
 set -euo pipefail
@@ -40,7 +44,7 @@ done
 command -v python3 >/dev/null 2>&1 || { echo "LỖI: cần python3" >&2; exit 2; }
 
 STD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-exec python3 -I - "$ROOT" "$MANIFEST" "$STD_DIR" <<'PY'
+exec python3 -I -X utf8 - "$ROOT" "$MANIFEST" "$STD_DIR" <<'PY'
 import fnmatch, glob, json, os, re, subprocess, sys
 
 root, manifest_name, std_dir = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -114,19 +118,50 @@ def kiem_adr_rieng(adr, so, nhan):
 update_hosts = host_list("update_hosts")
 browser_hosts = host_list("allow_open_in_browser")
 kind = m.get("kind", "app")  # "library": thư viện/crate/gói dùng chung - không updater, không bản kê (LO2 03/12/2026)
-if kind not in ("app", "library", "event-web"):
-    die('"kind" phải là "app" (mặc định), "library" hoặc "event-web"')
+if kind not in ("app", "library", "event-web", "hub-web"):
+    die('"kind" phải là "app" (mặc định), "library", "event-web" hoặc "hub-web"')
 if kind == "event-web":
     # Chỉ sản phẩm chủ dự án đã duyệt (bảng mục 4 ADR-0028, phiếu XD-0026) mới được khai đích máy chủ.
     duyet = set(re.findall(r"^\|[^|\n]*\|\s*`([^`]+)`\s*\|", bang_duyet("0028", "loại event-web"), re.M))
     if m["product"] not in duyet:
         die(f'"product" {m["product"]!r} chưa có trong bảng mục 4 ADR-0028 (chủ dự án duyệt) - không được khai "kind": "event-web"')
     kiem_adr_rieng(m.get("adr"), "0028", '"kind": "event-web"')
+hub_duyet = {}  # máy chủ -> "from" đã duyệt
+if kind == "hub-web":
+    for sp, h, tu in re.findall(r"^\|[^|\n]*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*([a-z+]+)\s*\|", bang_duyet("0054", "loại hub-web"), re.M):
+        if sp == m["product"]:
+            hub_duyet[h.lower()] = tu
+    if not hub_duyet:
+        die(f'"product" {m["product"]!r} chưa có trong bảng mục 4 ADR-0054 (chủ dự án duyệt) - không được khai "kind": "hub-web"')
+    kiem_adr_rieng(m.get("adr"), "0054", '"kind": "hub-web"')
+    for h in update_hosts:
+        if not any(h == d or h.endswith("." + d) for d in ("tsumind.com", "tsudev.com")):
+            die(f'"update_hosts" của hub-web chỉ nhận tsumind.com, tsudev.com và tên miền con: {h!r} (ADR-0054 mục 2)')
+    for ten in ("exceptions", "allow_open_in_browser", "neutral_hosts", "local_network"):  # mọi cửa khác đều vòng qua bảng duyệt
+        if m.get(ten):
+            die(f'hub-web không dùng "{ten}" - đích mới phải có dòng ở bảng mục 4 ADR-0054')
+    # fnmatch: '*' khớp cả '/'. Chỉ nhận mẫu bắt đầu bằng đúng thư mục công cụ dựng, không phải mã chạy ở production.
+    for g in m.get("scan_exclude") or []:
+        if not isinstance(g, str) or not g.startswith(("scripts/", "packages/brand/build-", "packages/ui/.storybook/")):
+            die(f'"scan_exclude" của hub-web chỉ nhận scripts/, packages/brand/build-*, packages/ui/.storybook/: {g!r} (ADR-0054 mục 2)')
+
+def kiem_tep_test(p, nhan):
+    root_real = os.path.realpath(root)
+    real = os.path.realpath(os.path.join(root, p)) if isinstance(p, str) and p and "\0" not in p and not os.path.isabs(p) else ""
+    if not real or os.path.commonpath([real, root_real]) != root_real or not os.path.isfile(real) or not TEST_FILE.search(os.path.basename(real)):
+        die(f'{nhan} phải trỏ tệp kiểm thử có thật trong repo (ADR-0054 mục 2 điểm 3)')
+    if ".standards" in os.path.relpath(real, root_real).split(os.sep):
+        die(f'{nhan} phải là kiểm thử của repo, không phải bản sao bộ quy ước')
+    with open(real, encoding="utf-8", errors="replace") as f:
+        if not re.search(r"(?i)telegram", f.read()):
+            die(f'{nhan} phải kiểm chính lượt gửi Telegram (tệp không nhắc Telegram)')
+
+TEST_FILE = re.compile(r"(?i)(?:^|[._-])(?:test|spec)[._-](?:.*\.)?(?:[cm]?[jt]sx?|py|sh)$")
 server_egress = m.get("server_egress", [])
 if not isinstance(server_egress, list):
     die('"server_egress" phải là danh sách')
-if server_egress and kind != "event-web":
-    die('"server_egress" chỉ hợp lệ với "kind": "event-web" (ADR-0028)')
+if server_egress and kind not in ("event-web", "hub-web"):
+    die('"server_egress" chỉ hợp lệ với "kind": "event-web" (ADR-0028) hoặc "hub-web" (ADR-0054)')
 srv_hosts = []
 for i, e in enumerate(server_egress):
     if not isinstance(e, dict):
@@ -138,6 +173,12 @@ for i, e in enumerate(server_egress):
         die(f'server_egress[{i}].from phải là "server", "browser" hoặc "server+browser"')
     if not isinstance(e.get("purpose"), str) or not e["purpose"].strip():
         die(f'server_egress[{i}].purpose phải ghi mục đích')
+    if kind == "hub-web":
+        for h in hs:
+            if hub_duyet.get(h) != e["from"]:
+                die(f'server_egress[{i}]: {h!r} với from {e["from"]!r} không khớp dòng nào ở bảng mục 4 ADR-0054 (chủ dự án duyệt từng máy chủ)')
+        if "api.telegram.org" in hs:
+            kiem_tep_test(e.get("redaction_test"), f'server_egress[{i}].redaction_test')
     srv_hosts += hs
 # App công vụ dùng định danh đơn vị chủ quản (ADR-0035, phiếu XD-0068): product VÀ miền đơn vị do chủ dự án duyệt trong bộ quy ước.
 org_hosts = []
@@ -244,6 +285,16 @@ if "org_workspace" in m or glob.glob(os.path.join(std_dir, "docs", "adr", "0044-
         may_api[chinh.lower()] = may_api[thu.lower()] = sp
         day_duyet[sp] = day
 
+# Ô bản đồ từ máy chủ riêng (ADR-0057): chỉ sản phẩm có tên được gọi.
+HANG_0057 = re.compile(r"^\|[^|\n]*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|", re.M)
+tile_hosts, may_ban_do = [], {}  # máy chủ -> product, mọi dòng bảng
+if "map_tiles" in m or glob.glob(os.path.join(std_dir, "docs", "adr", "0057-*.md")):
+    muc4_bd = bang_duyet("0057", "ngoại lệ map_tiles")
+    for dong in re.findall(r"^[ \t]*\|.*$", muc4_bd, re.M)[2:]:
+        if not HANG_0057.match(dong):
+            die("mục 4 ADR-0057 của bộ quy ước có dòng bảng sai khuôn - không xác nhận được ngoại lệ map_tiles")
+    may_ban_do = {h.lower(): sp for sp, h in HANG_0057.findall(muc4_bd)}
+
 def thuoc(h, ds):
     h = h.lower().strip(".")
     return any(h == d or h.endswith("." + d) for d in ds)
@@ -314,9 +365,32 @@ if "org_workspace" in m:
         if day_duyet.get(m["product"]) != "fcm":
             die('"org_workspace.push_wake": sản phẩm chưa được duyệt đẩy qua FCM (ADR-0044 mục 4)')
         push_fcm = True
+if "map_tiles" in m:
+    mt_khai = m["map_tiles"]
+    if not isinstance(mt_khai, dict):
+        die('"map_tiles" phải là đối tượng')
+    if kind != "app":
+        die('"map_tiles" chỉ hợp lệ với "kind": "app" (ADR-0057)')
+    la = sorted(set(mt_khai) - {"adr", "hosts", "purpose"})
+    if la:
+        die(f'"map_tiles" có trường lạ: {", ".join(la)}')
+    duyet_bd = {h for h, sp in may_ban_do.items() if sp == m["product"]}
+    if not duyet_bd:
+        die(f'"product" {m["product"]!r} chưa có trong bảng mục 4 ADR-0057 (chủ dự án duyệt) - không được khai "map_tiles"')
+    kiem_adr_rieng(mt_khai.get("adr"), "0057", '"map_tiles"')
+    tile_hosts = norm_hosts(mt_khai.get("hosts"))
+    if not tile_hosts:
+        die('"map_tiles.hosts" phải là danh sách tên miền đủ điều kiện khác rỗng')
+    for h in tile_hosts:
+        if h not in duyet_bd:
+            die(f'"map_tiles.hosts": {h!r} không phải máy chủ bản đồ đã duyệt ({", ".join(sorted(duyet_bd))}, ADR-0057 mục 4)')
+    if not isinstance(mt_khai.get("purpose"), str) or not mt_khai["purpose"].strip():
+        die('"map_tiles.purpose" phải ghi mục đích')
 for ten, ds in (("update_hosts", update_hosts), ("exceptions", exc_hosts), ("server_egress", srv_hosts), ("org_identity", org_hosts),
                 ("signed_feed.admin_egress", admin_hosts), ("neutral_hosts", host_list("neutral_hosts")), ("allow_open_in_browser", browser_hosts)):
     for h in ds:
+        if thuoc(h, may_ban_do):
+            die(f'"{ten}" có {h!r}: máy chủ bản đồ chỉ khai ở "map_tiles" (ADR-0057 mục 3)')
         if thuoc(h, may_api):
             die(f'"{ten}" có {h!r}: máy chủ API của tổ chức chỉ khai ở "org_workspace" (ADR-0044 mục 3)')
         if h == "fcm.googleapis.com" or "fcm.googleapis.com".endswith("." + h):  # cả miền cha: host_ok so theo hậu tố
@@ -334,6 +408,8 @@ def re_ten(ds):
     return re.compile(r"(?i)(?<![\w-])(?:" + "|".join(re.escape(d) for d in sorted(ds)) + r")(?![\w-]|\.\w)")
 RE_PHAT, RE_QT = re_ten(may_phat), re_ten(may_qt)
 RE_API = re_ten(may_api)
+RE_BD = re_ten(may_ban_do)
+RE_BD_CON = re.compile(r"(?i)[\w}*-]\.(?:" + "|".join(re.escape(d) for d in sorted(may_ban_do)) + r")(?![\w-]|\.\w)") if may_ban_do else None
 RE_API_CON = re.compile(r"(?i)[\w}*-]\.(?:" + "|".join(re.escape(d) for d in sorted(may_api)) + r")(?![\w-]|\.\w)") if may_api else None
 FCM_HOSTS = {"fcm.googleapis.com", "oauth2.googleapis.com"}  # chỉ máy chủ của tổ chức gọi, chỉ khi đã khai push_wake
 RE_FCM = re_ten(FCM_HOSTS)
@@ -348,6 +424,12 @@ def loi_0037(rel, s):
         return "nhắc máy chủ phát dữ liệu mà chưa khai signed_feed (ADR-0037 mục 3)"
     if RE_PHAT_CON and RE_PHAT_CON.search(s):
         return "nhắc miền con của máy chủ phát dữ liệu - chỉ đúng máy chủ đã duyệt (ADR-0037 mục 4)"
+    if RE_BD and any(x.group(0).lower() not in tile_hosts for x in RE_BD.finditer(s)):
+        return "nhắc máy chủ bản đồ mà chưa khai map_tiles (ADR-0057 mục 3)"
+    if RE_BD_CON and RE_BD_CON.search(s):
+        return "nhắc miền con của máy chủ bản đồ - chỉ đúng máy chủ đã duyệt (ADR-0057 mục 4)"
+    if DART_HTTP.search(s) and RE_BD and RE_BD.search(s):
+        return "lối không mã hoá (Uri.http, scheme http) tới máy chủ bản đồ - phải https (ADR-0057 mục 3)"
     if RE_API and any(x.group(0).lower() not in api_hosts for x in RE_API.finditer(s)):
         return "nhắc máy chủ API của tổ chức mà chưa khai org_workspace (ADR-0044 mục 3)"
     if RE_API_CON and RE_API_CON.search(s):
@@ -384,7 +466,7 @@ for i, c in enumerate(os_components):
     os_declared.add(c["name"])
 
 neutral_extra = host_list("neutral_hosts")  # không gian tên XML/định dạng tệp riêng của repo - không phải đường mạng
-allowed = set(update_hosts + browser_hosts + exc_hosts + srv_hosts + org_hosts + feed_hosts + api_hosts)
+allowed = set(update_hosts + browser_hosts + exc_hosts + srv_hosts + org_hosts + feed_hosts + api_hosts + tile_hosts)
 
 # Máy chủ không phải đường mạng: không gian tên XML/lược đồ, giấy phép, tên miền dành riêng cho ví dụ/test (RFC 2606/6761).
 NEUTRAL = {
@@ -410,7 +492,9 @@ def host_ok(h):
         return True
     if is_private_ip(h):
         return local_network
-    return any(h == a or h.endswith("." + a) for a in allowed)
+    if kind == "hub-web" and h in srv_hosts:
+        return True
+    return any(h == a or h.endswith("." + a) for a in (update_hosts if kind == "hub-web" else allowed))
 
 SKIP_DIRS = {".git", "node_modules", "vendor", "build", "dist", "target", ".dart_tool", ".gradle", "Pods", ".standards",
              "third_party", "docs", "logs", ".github", "test", "tests", "__tests__", "testdata", "fixtures", "bin", "obj",
@@ -427,8 +511,8 @@ RUST_TEST_MOD = re.compile(r"^\s*(pub(\([\w:]+\))?\s+)?mod\s+\w+\s*\{")
 KHONG_MA_HOA = re.compile(r"(?i)(?:http|ws)://")
 
 def la_don_vi(h):
-    """Máy chủ bắt buộc mã hoá: miền đơn vị (bảng ADR-0035), máy chủ phát + quản trị (bảng ADR-0037)."""
-    return thuoc(h, mien_dv) or thuoc(h, may_phat) or thuoc(h, may_qt) or thuoc(h, may_api)
+    """Máy chủ bắt buộc mã hoá: miền đơn vị (bảng ADR-0035), máy chủ phát + quản trị (bảng ADR-0037), máy chủ bản đồ (bảng ADR-0057)."""
+    return thuoc(h, mien_dv) or thuoc(h, may_phat) or thuoc(h, may_qt) or thuoc(h, may_api) or thuoc(h, may_ban_do)
 
 # Gói nhắn tin FCM và lõi nó cần: chỉ khi khai push_wake (ADR-0044 mục 2.2). Mọi gói Firebase khác vẫn là vi phạm.
 FCM_PUB = {"firebase_core", "firebase_messaging"}
@@ -556,13 +640,13 @@ for rel in files():
                 dong_dv = INTERP_RE.match(ln, mt.end()) and mt.group(1).endswith(".") and any(
                     a.startswith(mt.group(1).lower()) and la_don_vi(a) for a in allowed)
                 if KHONG_MA_HOA.match(mt.group(0)) and (la_don_vi(h) or dong_dv or rel.startswith("admin/") and thuoc(h, admin_hosts)):
-                    viol.append(f"{rel}:{n}: '{mt.group(0)}' không mã hoá tới máy chủ duyệt riêng - phải https/wss (ADR-0035 mục 2, ADR-0037 mục 3, ADR-0044 mục 3)")
+                    viol.append(f"{rel}:{n}: '{mt.group(0)}' không mã hoá tới máy chủ duyệt riêng - phải https/wss (ADR-0035 mục 2, ADR-0037 mục 3, ADR-0044 mục 3, ADR-0057 mục 3)")
                     continue
                 if INTERP_RE.match(ln, mt.end()):
                     # https://sub.${DOMAIN}: phần trước nội suy chỉ là tiền tố, KHÔNG phải máy chủ (LES-20261204-2132-0ef3).
                     # Đạt khi có máy chủ đã khai bắt đầu bằng đúng tiền tố đó; còn lại báo - không nới cổng cho máy chủ động.
                     pre = mt.group(1).lower()
-                    if pre.endswith(".") and any(a.startswith(pre) for a in allowed):
+                    if kind != "hub-web" and pre.endswith(".") and any(a.startswith(pre) for a in allowed):  # hub-web: so đúng tên
                         continue
                     viol.append(f"{rel}:{n}: máy chủ động '{mt.group(1)}{ln[mt.end():mt.end() + 12]}...' không xác minh được - "
                                 "viết hằng chuỗi đầy đủ của miền đã khai trong network-egress.json")
@@ -571,15 +655,19 @@ for rel in files():
                     continue
                 if push_fcm and rel.startswith("server/") and h.lower() in FCM_HOSTS and not KHONG_MA_HOA.match(mt.group(0)):
                     continue
+                if kind == "hub-web" and h.lower() in srv_hosts and KHONG_MA_HOA.match(mt.group(0)):
+                    viol.append(f"{rel}:{n}: '{mt.group(0)}' không mã hoá - phải https/wss (ADR-0054)")
+                    continue
                 if not host_ok(h):
                     viol.append(f"{rel}:{n}: máy chủ '{h}' ngoài network-egress.json (E1-E5)")
 
     elif ext not in (".md", ".sigstore") and not TEST_NAME.search(base) and rel != os.path.relpath(mpath, root):
         for n, ln in enumerate(text.splitlines(), 1):  # .arb, .json, .yaml, .xml, _redirects, _headers, .env... và mã sinh tự động
             loi = loi_0037(rel, ln)
-            if not loi and any(KHONG_MA_HOA.match(x.group(0)) and (thuoc(x.group(1), may_phat) or thuoc(x.group(1), may_qt) or thuoc(x.group(1), may_api))
+            if not loi and any(KHONG_MA_HOA.match(x.group(0)) and (thuoc(x.group(1), may_phat) or thuoc(x.group(1), may_qt) or thuoc(x.group(1), may_api)
+                               or thuoc(x.group(1), may_ban_do))
                                for x in URL_RE.finditer(ln)):
-                loi = "không mã hoá tới máy chủ phát/quản trị/API - phải https (ADR-0037, ADR-0044 mục 3)"
+                loi = "không mã hoá tới máy chủ phát/quản trị/API/bản đồ - phải https (ADR-0037, ADR-0044, ADR-0057 mục 3)"
             if loi:
                 viol.append(f"{rel}:{n}: {loi}")
 
@@ -597,7 +685,7 @@ for rel in files():
                     continue
                 h = re.sub(r"(?i)^(?:https?|wss?)://", "", t).split("/")[0].split(":")[0].lstrip("*.")
                 if KHONG_MA_HOA.match(t) and (la_don_vi(h) or rel.startswith("admin/") and thuoc(h, admin_hosts)):
-                    viol.append(f"{rel}:{line}: CSP connect-src '{t}' không mã hoá tới máy chủ duyệt riêng - phải https/wss (ADR-0035 mục 2, ADR-0037 mục 3, ADR-0044 mục 3)")
+                    viol.append(f"{rel}:{line}: CSP connect-src '{t}' không mã hoá tới máy chủ duyệt riêng - phải https/wss (ADR-0035 mục 2, ADR-0037 mục 3, ADR-0044 mục 3, ADR-0057 mục 3)")
                     continue
                 if thuoc(h, may_api) and h in api_hosts:
                     viol.append(f"{rel}:{line}: CSP connect-src trỏ máy chủ API của tổ chức - chưa cho trang web nào gọi API (ADR-0044 mục 3)")
@@ -606,6 +694,9 @@ for rel in files():
                     viol.append(f"{rel}:{line}: CSP connect-src '{t}' phủ cả máy chủ API của tổ chức - liệt kê đúng máy chủ cần (ADR-0044 mục 3)")
                     continue
                 if thuoc(h, may_qt) or rel.startswith("admin/") and thuoc(h, admin_hosts):  # máy chủ quản trị: loi_0037 đã báo theo dòng
+                    continue
+                if kind == "hub-web" and h.lower() in srv_hosts and ("*." in t or KHONG_MA_HOA.match(t)):
+                    viol.append(f"{rel}:{line}: CSP connect-src '{t}' rộng hơn máy chủ đã duyệt - viết đúng tên, https/wss (ADR-0054)")
                     continue
                 if h and not host_ok(h):
                     viol.append(f"{rel}:{line}: CSP connect-src '{t}' ngoài network-egress.json")
@@ -642,6 +733,9 @@ if org_hosts:
 if feed_hosts:
     extra += f"; dữ liệu có chữ ký ADR-0037: {', '.join(sorted(set(feed_hosts)))}"
     print("LƯU Ý: signed_feed - cổng tĩnh không kiểm được app chỉ GET, không gửi định danh, chữ ký, chống bản cũ, Access, quyền ở máy chủ: cần test của repo + rà độc lập (ADR-0037 mục 2.4).")
+if tile_hosts:
+    extra += f"; ô bản đồ ADR-0057: {', '.join(sorted(set(tile_hosts)))}"
+    print("LƯU Ý: map_tiles - cổng tĩnh không kiểm được máy chủ bản đồ có ghi nhật ký hay không, app có gửi thêm gì hay không: cần test của repo + rà độc lập (ADR-0057 mục 2).")
 if api_hosts:
     extra += f"; hệ thống tổ chức ADR-0044: {', '.join(sorted(set(api_hosts)))}{' + FCM đánh thức' if push_fcm else ''}"
     print("LƯU Ý: org_workspace - cổng tĩnh không kiểm được quyền ở máy chủ, cách ly tổ chức, nội dung tin đẩy, chặn văn bản mật: cần test của repo + rà độc lập (ADR-0044 mục 2).")
