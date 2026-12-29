@@ -5,4 +5,3 @@
 > Sửa xong file thì XÓA NGAY dòng khóa của mình, không đợi cuối phiên.
 > File đang bị người khác khóa: TUYỆT ĐỐI không sửa - gửi phiếu bàn giao thay thế.
 
-app/lib/, app/assets/, app/tool/, app/test/ | BG-0043 giao diện riêng (lm) | 01:24 27/12/2026
