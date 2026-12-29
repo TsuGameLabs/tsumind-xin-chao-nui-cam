@@ -1,4 +1,4 @@
-# API_ACCESS.md - Cấp quyền API để agent tự động thao tác nền tảng (v1.1.1)
+# API_ACCESS.md - Cấp quyền API để agent tự động thao tác nền tảng (v1.2.0)
 
 > Phiếu KN-0044 (tsutmylink, chủ dự án giao 09/12/2026). Bổ sung, không thay thế:
 > [ADR-0003](adr/0003-pham-vi-token-theo-tai-khoan-nhom-quyen.md) (token theo tài khoản × nhóm quyền, `SECURITY_BASELINE.md` mục 12.6) và
@@ -19,6 +19,8 @@
 3. `MUST NOT` dùng token quyền rộng (Global API Key, PAT classic `repo`+`admin:org`, Owner) hay đăng nhập trình duyệt bằng tài khoản chủ dự án
    để agent làm thay: lộ một khoá = mất cả hệ (12.4).
 4. Production deploy ưu tiên CI tầng 0 (Environment secret từng repo, OIDC khi nền tảng có). Token máy agent là tầng 1-3.
+5. Tạo hoặc hướng dẫn tạo token dùng trên máy: `MUST` nhắc điền IP hợp lệ khi nền tảng hỗ trợ; IP thật chỉ nằm trong kho, `MUST NOT` ghi vào repo hay hội thoại
+   ([ADR-0053](adr/0053-loc-ip-cho-token-dung-tren-may.md)).
 
 ## 1. Quy trình chung (chủ dự án)
 
@@ -106,13 +108,14 @@ ADR-0008: sản phẩm dữ liệu-ở-thiết-bị KHÔNG có tài khoản/đă
 
 ## 7. Tồn đọng đã biết (09/12/2026)
 
-- `render.env`: Render API key phủ CẢ tài khoản, Render không có token phạm vi hẹp ⇒ coi như nhóm điều phối; chủ dự án chuyển vào kho
-  project `tsumind-dieu-phoi`.
+- `render.env`: đã vào kho 26/12/2026 (bó `render-tsumind-tao-token`, mục 8); tệp cũ xoá theo ADR-0058 sau khi script chạy qua kho.
 - Nhiều token còn ở tệp `.env` máy, chưa vào kho ⇒ chuyển theo `scripts/kv/README.md` (`tsu-kv tao-tep-nhap`).
 - Bó `cloudflare-tsumind-dns` đang ở project `tsumind-ghi` với ghi chú `han=2026-02-01` (sai) ⇒ chủ dự án sửa ghi chú + sổ hạn và chuyển sang
   `tsumind-dieu-phoi` theo mục 5.
 
 ## 8. Token gốc theo nền tảng (ADR-0031, 10/12/2026)
+
+Máy TSUMIND-DEV, laptop DELL và laptop LM nối kho với quyền như nhau, mỗi máy access token riêng ([ADR-0052](adr/0052-ba-may-agent-cung-quyen.md)).
 
 Chủ dự án tạo một token gốc cho mỗi nền tảng và dán vào kho, project `tsumind-ghi`, bó `<nen-tang>-<tai-khoan>-tao-token`, ghi chú
 `quyền tóm tắt; han=YYYY-MM-DD`. Hạn <= 30 ngày, lọc IP máy khi nền tảng hỗ trợ. Agent ghi sổ hạn `so-han.py them kho:<bo> ...` rồi tự làm
@@ -120,10 +123,11 @@ mọi việc còn lại. Mẫu tạo token con không lộ giá trị: `scripts/
 
 | Nền tảng | Token gốc (phạm vi nhỏ nhất) | Bó | Trạng thái |
 | --- | --- | --- | --- |
-| Cloudflare | Account API token, đúng một quyền `Account API Tokens: Edit` | `cloudflare-tsumind-tao-token` | Có, hạn 09/01/2027 |
+| Cloudflare | Account API token, đúng một quyền `Account API Tokens: Edit` | `cloudflare-tsumind-tao-token` | Có, hạn 16/01/2027 (đọc từ Cloudflare 24/12/2026) |
 | GitHub | Fine-grained PAT, Resource owner `tsumind-org`, mọi repo; Secrets, Environments, Variables: Read and write (Administration CHỈ thêm khi cần ruleset/cài đặt repo) | `github-tsumind-tao-token` | Chưa - 👤 khi cần |
 | Vercel | Team token phạm vi đúng team TsuMIND (Vercel không có quyền hẹp hơn) | `vercel-tsumind-tao-token` | Chưa - 👤 khi cần |
-| Render | API key (phủ cả tài khoản - Render không có phạm vi hẹp, không đặt được hạn) | `render-tsumind-tao-token` | Chưa - 👤 khi cần |
+| Render | API key (phủ cả tài khoản - Render không có phạm vi hẹp, không đặt được hạn) | `render-tsumind-tao-token` | Có từ 26/12/2026, khoá tạo 23/12/2026; ghi chú ghi 23/03/2027, 👤 sửa thành 25/01/2027 |
+| Neon | API key của tổ chức (tạo khoá con theo project) | `neon-tsumind-tao-token` | Có, hạn nhân tạo 25/01/2027 |
 
 - GitHub fine-grained PAT không tạo được token khác qua API. Nó là token gốc theo nghĩa **quản lý tài nguyên** (secret, Environment,
   ruleset) cho mọi repo, thay cho từng PAT theo việc ở mục 3.1. Thao tác thường ngày vẫn dùng `gh` của tài khoản máy. `Administration`

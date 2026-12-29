@@ -34,7 +34,7 @@
 # gọi ra ngoài.
 set -euo pipefail
 
-# D-18 (v10.7.0, 30/11/2026): org/repo đã đổi tên, mặc định là tên mới. URL cũ tsudev-org/tsudev-standards chỉ còn
+# D-18 (v10.7.0, 30/11/2026): org/repo đã đổi tên, mặc định là tên mới. URL cũ chỉ còn
 # chuyển hướng tới bước 5 (TSUMIND_MIGRATION.md mục 0.6) - repo con MUST nâng lên >= v10.7.0 trước bước đó.
 REPO="tsumind-org/tsumind-standards"
 REF="main"
@@ -86,7 +86,7 @@ trap cleanup EXIT
 echo "Đang tải $REPO @ $REF ..."
 "${FETCH[@]}" "https://codeload.github.com/${REPO}/tar.gz/${REF}" > "$TMP/src.tar.gz"
 tar -xzf "$TMP/src.tar.gz" -C "$TMP"
-# Tên thư mục trong tarball theo tên repo hiện tại (tsudev-standards, sau D-18 là tsumind-standards).
+# Tên thư mục trong tarball theo tên repo hiện tại.
 SRC="$(find "$TMP" -maxdepth 1 -type d -name '*-standards-*' | head -1)"
 [[ -n "$SRC" ]] || { echo "Không giải nén được bản tải về." >&2; exit 1; }
 
@@ -239,6 +239,16 @@ if [[ -f "$GATE_SRC" ]]; then
   fi
 fi
 
+# CLAUDE.md của repo con (ADR-0061): chỉ tạo khi chưa có, không bao giờ ghi đè. Đã có thì chỉ dò sơ bộ, cổng 5w của check-standards.sh kiểm.
+MAU_CLAUDE="$DEST/templates/CLAUDE.downstream.md"
+if [[ -f AGENTS.md && ! -e CLAUDE.md && ! -L CLAUDE.md && -f "$MAU_CLAUDE" ]]; then
+  ten_repo="$(basename "$(git remote get-url origin 2>/dev/null || pwd)" .git)"
+  sed "s/<tên-repo>/${ten_repo//[^A-Za-z0-9._-]/-}/" "$MAU_CLAUDE" > CLAUDE.md
+  echo "Đã tạo ./CLAUDE.md nhập AGENTS.md - nhớ commit tệp này."
+elif [[ -f AGENTS.md && -f CLAUDE.md ]] && ! grep -qE '^@(\./)?AGENTS\.md[[:space:]]*$' CLAUDE.md; then
+  echo "LƯU Ý: CLAUDE.md thiếu dòng đứng riêng @AGENTS.md nên Claude Code không nạp quy tắc của repo (ADR-0061)."
+fi
+
 # sync-standards.sh KHÔNG tự ghi đè chính nó. Đổi công cụ bootstrap ngay giữa
 # lúc nó đang chạy là loại rủi ro không đáng đổi lấy chút tiện lợi; báo để người
 # quyết.
@@ -268,6 +278,6 @@ if [[ "$TOKENS_CHANGED" == "1" ]]; then
   if [[ -f package.json ]]; then
     scripts_tk="$(grep -oE '"[A-Za-z0-9:_-]*(token|product|brand|theme)[A-Za-z0-9:_-]*"[[:space:]]*:' package.json \
       | sed -E 's/"([^"]+)".*/\1/' | sort -u | tr '\n' ' ' | sed 's/ $//' || true)"
-    [[ -n "$scripts_tk" ]] && echo "       Script npm có vẻ liên quan trong package.json: ${scripts_tk}"
+    if [[ -n "$scripts_tk" ]]; then echo "       Script npm có vẻ liên quan trong package.json: ${scripts_tk}"; fi
   fi
 fi
