@@ -43,8 +43,7 @@ Lỗi thấy ở bản 1.0.0 (P1 nặng nhất):
 
 - [x] Dựng giao diện mới + test: 5 cỡ màn x 3 cỡ chữ, vùng chạm, nhãn trợ năng, màn thấp, giảm chuyển động (29/12/2026).
 - [x] Chạy bản release trên giả lập Android 7.0 (khoảng 170 lượt thả, không lỗi) và mở được trên Android 16 (29/12/2026).
-- [ ] Chủ dự án xem ảnh trước/sau (PR #23) rồi mới gộp.
-- [x] Chạy bản phát hành trên giả lập Android 7.0: thao tác ngẫu nhiên, 0 lỗi (29/12/2026).
+- [x] Chủ dự án uỷ quyền duyệt giao diện và gộp PR #23 (29/12/2026).
 - [ ] Máy thật (chủ dự án): khởi động lạnh ≤ 2 giây, 60 khung hình/giây, TalkBack. Giả lập máy LM không đo được: thiếu RAM, riêng
       ứng dụng Cài đặt đã mất 3,6-4,9 giây.
 - [ ] Sau khi gộp: ảnh mới lên `game.tsumind.com`, chủ dự án ký + đăng 1.1.0.
