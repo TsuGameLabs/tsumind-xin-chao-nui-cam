@@ -21,7 +21,7 @@
 > TLS của `reqwest`/rustls, tên tham số FFI trùng từ khoá Dart, quyền do plugin tự chèn vào manifest).
 >
 > **v4.0.0** (02/12/2026, bộ quy ước v12.0.0, ADR-0009, phiếu `UT1`): mục 5.3 viết lại - thứ tự TUYỆT ĐỐI Website → Windows →
-> Android; Linux/macOS/iOS **dừng ngay**, chỉ làm khi chủ dự án ấn định thời gian (riêng Lotus Share làm Linux song song).
+> Android; Linux/macOS/iOS **dừng ngay**, chỉ làm khi chủ dự án ấn định thời gian (riêng Lotus Share làm Linux và iOS song song).
 >
 > **v3.0.0** (02/12/2026, bộ quy ước v11.0.0, phiếu `NN1`): mục 5.2 ngôn ngữ mạnh theo định hướng sản phẩm + kiến trúc
 > bảo mật từ bản đầu; mục 5.3 thứ tự nền tảng theo giai đoạn (Web/Windows/Android → Linux → macOS/iOS); mục 6, 9 thêm bước.
@@ -271,7 +271,7 @@ Chủ dự án chốt 02/12/2026 (thay bản v3.0.0 "GĐ1 Web/Windows/Android �
 
 **Quy tắc:**
 
-1. **Linux, macOS, iOS dừng ngay từ 02/12/2026** (trừ Lotus Share - Linux song song): không dựng, ký, công chứng, kiểm thử trên thiết bị
+1. **Linux, macOS, iOS dừng ngay từ 02/12/2026** (trừ Lotus Share - Linux và iOS song song): không dựng, ký, công chứng, kiểm thử trên thiết bị
    hay phát hành; gỡ/tắt job CI macOS/iOS/đóng gói Linux (cổng `check-standards.sh` 5g). Job CI chạy test/lint trên runner Linux mặc
    định KHÔNG phải nền tảng - giữ.
 2. **Không gỡ bản đã phát hành**: Release/gói APT/RPM/Homebrew giữ; bản kê phiên bản đặt `paused: true` cho nền tảng đang dừng
@@ -394,6 +394,16 @@ Chọn xong ngôn ngữ thì phiên bản công cụ **không** tự chọn: m�
 `.tsu/toolchain-ngoai-le.json`. Chỉ phiên điều phối bộ quy ước nâng mức chuẩn (mỗi tháng + ngay khi có vá bảo mật, bản thường
 chờ 7 ngày, thử 1-2 repo trước). Thư viện của dự án không bị ép cùng bản (lockfile + Dependabot, ADR-0004). Cổng: mục 5p của
 `check-standards.sh`.
+
+**Nâng lên Flutter 3.50** (đã gặp ở 5 repo, 24/12/2026):
+
+- Android đòi AGP từ 9.1.1, Kotlin từ 2.4.10, Gradle từ 9.3.1; bộ đang dùng chung là AGP 9.3.1, Kotlin 2.4.20, Gradle 9.5.0. App còn khối `kotlinOptions` thì đổi sang
+  `kotlin { compilerOptions { ... } }`; plugin cũ cần `android.newDsl=false` và `android.builtInKotlin=false`.
+- Gradle 9 gỡ `Project.exec` và `jcenter()`: cargokit nằm trong repo phải dùng `ExecOperations`. `compileSdk` từ 36.1 có số phụ (`android-37.0`), cargokit phải cắt phần sau dấu chấm.
+- Dựng bản release bằng JDK 21: lint của AGP 9.3 gọi `List.removeLast()`, JDK 17 (mặc định của `ubuntu-24.04`) thì lỗi. Bản debug không lộ lỗi này.
+- `tray_manager` dưới 0.9 không biên dịch được với Dart 3.14.
+- Sinh lại chuỗi và mã cầu nối bằng đúng bản công cụ repo ghim, khác bản là CI đỏ. `flutter/material.dart` bị báo lỗi thời: bỏ qua theo từng dòng, không tắt luật cho cả repo.
+- `MUST` dựng thử APK **release** (không chỉ debug) trước khi gộp nếu CI của repo không dựng: ba lỗi trên chỉ lộ khi dựng.
 
 ---
 
