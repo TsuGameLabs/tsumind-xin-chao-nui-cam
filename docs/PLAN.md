@@ -18,13 +18,13 @@
 
 Nguồn: TsuGameLabs/tsumind-game-kit `docs/adr/0002-tro-choi-la-app-android-truoc-bo-choi-tren-trinh-duyet.md`. Thứ tự toàn mảng: G1 Lật Mảnh Ghép → G2 trang giới thiệu 6 game → G3 Nối Hình → G4 Chú Chim → G5 Xin Chào Núi Cấm → G6 Luyện Gõ Phím.
 
-- [ ] Thư mục `app/`: Flutter 3.50.3, `applicationId` `com.tsumind.xinchaonuicam`, lõi luật chơi Dart thuần ở `app/lib/loi/` (không import
+- [x] (rà 29/12/2026: `minSdk` 24, `applicationId` đúng, lõi `app/lib/loi/` không import Flutter) Thư mục `app/`: Flutter 3.50.3, `applicationId` `com.tsumind.xinchaonuicam`, lõi luật chơi Dart thuần ở `app/lib/loi/` (không import
       Flutter) + test đơn vị phủ mọi luật; giao diện: widget Flutter + hoạt ảnh ẩn ngầm (ghép ô theo lượt); khung chung qua gói `tsumind_game_kit` chép một chiều vào `app/goi/` (`tools/dong-bo-goi-flutter.mjs` của game-kit; repo riêng tư nên CI không kéo git dependency được).
 - [ ] Giữ luật ghép ô cùng cấp, chuỗi biểu tượng Núi Cấm, đồ hoạ tươi sáng cho trẻ em, âm thanh nhẹ.
 - [ ] Đủ màn: mở đầu, chọn cấp/chặng, hướng dẫn lần đầu, tạm dừng/tiếp tục (tự dừng khi rời app), kết quả + sao, kỷ lục, cài đặt âm thanh/rung,
       giới thiệu + quyền riêng tư; toàn bộ tiếng Việt.
-- [ ] Không quyền `INTERNET`; APK mỗi ABI tải ≤ 10 MiB (thô ≤ 20 MiB); khởi động lạnh ≤ 2 giây; 60 khung hình/giây không khung > 32 ms (ADR-0002 mục 3.3).
-- [ ] Workflow CI `android.yml`: phân tích, test, dựng APK tách ABI + AAB ở mọi PR, kiểm quyền và kích thước; action ghim SHA.
+- [ ] (rà 29/12/2026: quyền và kích thước ĐẠT, CI kiểm ở mọi PR; còn khởi động lạnh và khung hình, cần máy thật) Không quyền `INTERNET`; APK mỗi ABI tải ≤ 10 MiB (thô ≤ 20 MiB); khởi động lạnh ≤ 2 giây; 60 khung hình/giây không khung > 32 ms (ADR-0002 mục 3.3).
+- [x] (rà 29/12/2026: CI Android đạt ở PR 1.1.0, mọi action ghim SHA) Workflow CI `android.yml`: phân tích, test, dựng APK tách ABI + AAB ở mọi PR, kiểm quyền và kích thước; action ghim SHA.
 - [x] Gỡ `web/` (26/12/2026, ADR-0003 game-kit mục 4.4 sửa 26/12/2026 - chưa có người chơi thật nên không chờ APK đầu tiên): trang giới thiệu ở `game.tsumind.com/xin-chao-nui-cam/`, giữ trong lịch sử git.
 - [ ] Cổng phát hành (ADR-0002 mục 3.4): chơi thử trên máy thật/giả lập, ảnh chụp app thật, `app-integrity.json` `platforms: ["android"]`,
       ghi ngày đạt cổng vào `docs/ARCHITECTURE.md`. Khoá ký phát hành: chỉ chủ dự án (Environment duyệt tay).
