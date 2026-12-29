@@ -155,13 +155,16 @@ class _HuongDanState extends State<_HuongDan> {
           children: [
             Text('Cách chơi', style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
             SizedBox(
-              height: 240,
+              // Chữ hệ thống lớn: cao thêm theo cỡ chữ (tối đa nửa màn), phần dư cuộn được.
+              height: (MediaQuery.textScalerOf(context).scale(240)).clamp(240, MediaQuery.sizeOf(context).height * 0.5).toDouble(),
               child: PageView(
                 controller: _trang,
                 onPageChanged: (i) => setState(() => _i = i),
                 children: [
                   for (final (tieuDe, noiDung, bieuTuong) in buoc)
-                    Column(
+                    Center(
+                      child: SingleChildScrollView(
+                        child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(bieuTuong, size: 64, color: Theme.of(context).colorScheme.primary),
@@ -170,6 +173,8 @@ class _HuongDanState extends State<_HuongDan> {
                         const SizedBox(height: 8),
                         Text(noiDung, style: tt.bodyLarge, textAlign: TextAlign.center),
                       ],
+                    ),
+                      ),
                     ),
                 ],
               ),
@@ -413,6 +418,7 @@ Future<LuaChonTamDung> moTamDung(BuildContext context) async {
     context: context,
     barrierDismissible: false,
     builder: (c) => AlertDialog(
+      scrollable: true,
       title: const Text('Tạm dừng', textAlign: TextAlign.center),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -467,6 +473,7 @@ Future<LuaChonKetQua> moKetQua(
     builder: (c) {
       final tt = Theme.of(c).textTheme;
       return AlertDialog(
+        scrollable: true,
         title: Text(tieuDe, textAlign: TextAlign.center),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -480,7 +487,11 @@ Future<LuaChonKetQua> moKetQua(
             for (final (nhan, gt) in soLieu)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(children: [Text(nhan, style: tt.bodyLarge), const Spacer(), Text(gt, style: tt.titleMedium)]),
+                child: Row(children: [
+                  Expanded(child: Text(nhan, style: tt.bodyLarge)),
+                  const SizedBox(width: 12),
+                  Flexible(child: Text(gt, style: tt.titleMedium, textAlign: TextAlign.end)),
+                ]),
               ),
             const SizedBox(height: 20),
             if (coCapTiep)

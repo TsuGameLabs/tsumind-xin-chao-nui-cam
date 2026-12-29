@@ -4,6 +4,18 @@
 
 ## [Chưa phát hành]
 
+## [1.1.0] - chờ ký và đăng
+
+### Đổi
+- Giao diện riêng (phiếu BG-0043): màn mở đầu là đường lên Núi Cấm qua bảy biểu tượng; khu chơi dưới mái chùa ngói đỏ có ô tiếp theo,
+  hai ô sau và ô giữ; chuỗi bảy biểu tượng cho biết ô nào ghép ra ô nào; phong cảnh ban ngày (Sáng) và đêm trăng (Tối).
+- Ô trên bàn dùng hình tự vẽ không chữ (`brand/o-ghep/ve.py`), đọc được ở cỡ nhỏ; tranh gốc xem trong bộ sưu tập khi chạm vào.
+- Ghép có nảy và hạt sáng, tắt khi bật giảm chuyển động. Biểu tượng chưa khám phá hiện bóng hình.
+- Màn kết quả cho biết cần thêm bao nhiêu Tượng Di Lặc để được sao kế tiếp.
+
+### Sửa
+- Chế độ Tối: chữ và nút màu nhấn đạt tương phản 4,5:1. Cỡ chữ hệ thống 2,0 không còn tràn. Biểu tượng thanh trạng thái đọc được.
+
 ### Thêm
 - App Android `app/` (Flutter 3.50.3, `com.tsumind.xinchaonuicam`, ADR-0002 game-kit Phase G5): giữ luật bản web (lưới 5x5, thả
   theo cột, gộp nhóm ≥ 2 ô cùng cấp liền kề tại ô vừa thả, chuỗi gộp, hàng đợi 3 ô 80/20, ô giữ, Tượng Di Lặc nằm lại trên bàn),
