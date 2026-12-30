@@ -32,6 +32,9 @@ class _ManChoiState extends State<ManChoi> {
   /// Ô đang bị hút về đích: id -> (cấp, chỉ số đích).
   Map<int, (int, int)> _hut = const {};
   int? _cotRung;
+
+  /// Cột chạm trong lúc hoạt ảnh đang chạy: thả tiếp ngay khi xong, người chơi nhanh không mất nhịp.
+  int? _cotCho;
   ({String chu, int ma})? _bang;
   int _maBang = 0;
 
@@ -43,7 +46,7 @@ class _ManChoiState extends State<ManChoi> {
     super.didChangeDependencies();
     if (_daKhoiTao) return;
     _daKhoiTao = true;
-    _batDau();
+    _batDau(tiep: widget.hatGiong == null);
     if (!DichVuGame.cua(context).caiDat.daXemHuongDan) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) moHuongDan(context);
@@ -51,11 +54,14 @@ class _ManChoiState extends State<ManChoi> {
     }
   }
 
-  void _batDau() {
-    _van = VanGhep(hatGiong: widget.hatGiong);
+  void _batDau({bool tiep = false}) {
+    final tc = TuyChon.cua(DichVuGame.cua(context).noi);
+    if (!tiep) tc.xoaVan();
+    _van = (tiep ? tc.vanDo() : null) ?? VanGhep(hatGiong: widget.hatGiong);
     _banHien = List.of(_van.ban);
     _hut = const {};
     _dangDien = false;
+    _cotCho = null;
     _bang = null;
     _hat = null;
   }
@@ -69,7 +75,11 @@ class _ManChoiState extends State<ManChoi> {
   }
 
   Future<void> _tha(int cot) async {
-    if (_dangDien || _dangMoHop || _van.het) return;
+    if (_dangMoHop || _van.het) return;
+    if (_dangDien) {
+      _cotCho = cot;
+      return;
+    }
     final dv = DichVuGame.cua(context);
     final kq = _van.tha(cot);
     if (kq == null) {
@@ -82,7 +92,7 @@ class _ManChoiState extends State<ManChoi> {
     }
     dv.phanHoi.cham();
     _dangDien = true;
-    final tc = TuyChon.cua(dv.noi);
+    final tc = TuyChon.cua(dv.noi)..luuVan(_van);
     for (var i = 0; i < kq.khung.length; i++) {
       final k = kq.khung[i];
       final truoc = _banHien;
@@ -104,7 +114,7 @@ class _ManChoiState extends State<ManChoi> {
           }
         }
       });
-      if (k.diemCong > 0) k.diLac ? dv.phanHoi.thang() : dv.phanHoi.dung();
+      if (k.diemCong > 0) k.diLac ? dv.phanHoi.thang() : dv.phanHoi.dung((i + 1) ~/ 2);
       await Future<void>.delayed(_tl(i == 0 ? 200 : (k.hut.isEmpty ? 130 : 220)));
       if (!mounted) return;
     }
@@ -113,19 +123,28 @@ class _ManChoiState extends State<ManChoi> {
       _banHien = List.of(_van.ban);
       _dangDien = false;
     });
-    if (_van.het) unawaited(_ketThuc());
+    if (_van.het) {
+      unawaited(_ketThuc());
+    } else if (_cotCho case final c?) {
+      _cotCho = null;
+      unawaited(_tha(c));
+    }
   }
+
+  void _luuVan() => TuyChon.cua(DichVuGame.cua(context).noi).luuVan(_van);
 
   void _doiGiu() {
     if (_dangDien || _van.het) return;
     DichVuGame.cua(context).phanHoi.cham();
     setState(_van.doiGiu);
+    _luuVan();
   }
 
   void _hoanTac() {
     if (_dangDien || !_van.hoanTac()) return;
     DichVuGame.cua(context).phanHoi.cham();
     setState(() => _banHien = List.of(_van.ban));
+    _luuVan();
   }
 
   Future<void> _ketThuc() async {
@@ -151,7 +170,7 @@ class _ManChoiState extends State<ManChoi> {
   Future<void> _moTamDung() async {
     if (_dangMoHop || _van.het) return;
     _dangMoHop = true;
-    final chon = await moTamDung(context);
+    final chon = await moTamDung(context, ghiChu: 'Ván này được tự lưu. Về màn chính hoặc đóng app, lần sau mở lại chơi tiếp.');
     _dangMoHop = false;
     if (!mounted) return;
     switch (chon) {

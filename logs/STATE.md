@@ -24,6 +24,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 30/12/2026 - Nâng cấp thêm vào bản 1.1.0 (chưa ký, chưa đăng): Ván đang chơi được tự lưu sau mỗi nước: thoát hay tắt app, lần sau bấm "Chơi tiếp" là về đúng bàn cũ. Âm thanh từ gói chung. Chi tiết ở `CHANGELOG.md`.
 - 26/12/2026 - Gỡ `web/` (ADR-0003 game-kit mục 4.4, sửa 26/12/2026: chưa có người chơi thật nên không chờ APK đầu tiên). Tên miền
   `xin-chao-nui-cam.tsumind.com` / `.tsudev.com` 301 về `https://game.tsumind.com/xin-chao-nui-cam/` (kiểm `curl`). Còn: chủ dự án ký + đăng APK 1.0.0.
 

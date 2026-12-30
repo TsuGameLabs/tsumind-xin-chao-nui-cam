@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'am_thanh.dart';
 import 'kho_luu.dart';
 
 enum CheDoSang { theoMay, sang, toi }
@@ -50,27 +51,36 @@ class CaiDat extends ChangeNotifier {
       (_giamChuyenDong || heThongGiam) ? Duration.zero : goc;
 }
 
-/// Phản hồi chạm/âm thanh nhẹ, không cần tệp âm thanh, tôn trọng cài đặt.
+/// Phản hồi rung và âm thanh, tôn trọng cài đặt.
 class PhanHoi {
   const PhanHoi(this.caiDat);
   final CaiDat caiDat;
 
-  void cham() {
-    if (caiDat.rung) HapticFeedback.selectionClick();
-    if (caiDat.amThanh) SystemSound.play(SystemSoundType.click);
+  /// Thang ngũ cung: chuỗi đúng liên tiếp nghe lên cao dần.
+  static const _bac = [0, 2, 4, 7, 9, 12];
+
+  void tieng(Tieng t, {int nuaCung = 0}) {
+    if (caiDat.amThanh) AmThanh.phat(t, nuaCung: nuaCung);
   }
 
-  void dung() {
+  void cham() {
+    if (caiDat.rung) HapticFeedback.selectionClick();
+    tieng(Tieng.cham);
+  }
+
+  /// [chuoi]: số lần đúng liên tiếp (1 là lần đầu), càng dài tiếng càng cao.
+  void dung([int chuoi = 1]) {
     if (caiDat.rung) HapticFeedback.lightImpact();
-    if (caiDat.amThanh) SystemSound.play(SystemSoundType.click);
+    tieng(Tieng.dung, nuaCung: _bac[(chuoi - 1).clamp(0, _bac.length - 1)]);
   }
 
   void sai() {
     if (caiDat.rung) HapticFeedback.mediumImpact();
+    tieng(Tieng.sai);
   }
 
   void thang() {
     if (caiDat.rung) HapticFeedback.heavyImpact();
-    if (caiDat.amThanh) SystemSound.play(SystemSoundType.alert);
+    tieng(Tieng.thang);
   }
 }

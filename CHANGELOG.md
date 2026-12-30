@@ -6,6 +6,11 @@
 
 ## [1.1.0] - chờ ký và đăng
 
+### Thêm
+- Ván đang chơi được tự lưu sau mỗi nước: thoát hay tắt app, lần sau bấm "Chơi tiếp" là về đúng bàn cũ.
+- Chạm cột trong lúc ô còn đang ghép thì ô kế tiếp tự thả ngay sau đó, không mất lượt chạm.
+- Bộ âm thanh riêng tự tổng hợp cho chạm, đúng, sai, thắng thay tiếng "tách" của hệ thống; tắt được trong Cài đặt.
+
 ### Đổi
 - Giao diện riêng (phiếu BG-0043): màn mở đầu là đường lên Núi Cấm qua bảy biểu tượng; khu chơi dưới mái chùa ngói đỏ có ô tiếp theo,
   hai ô sau và ô giữ; chuỗi bảy biểu tượng cho biết ô nào ghép ra ô nào; phong cảnh ban ngày (Sáng) và đêm trăng (Tối).

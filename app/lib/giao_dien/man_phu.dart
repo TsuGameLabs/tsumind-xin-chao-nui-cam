@@ -156,6 +156,7 @@ class _ManChinhState extends State<ManChinh> with SingleTickerProviderStateMixin
 
   Widget _bangNut(MauNui mau) {
     final tot = DichVuGame.cua(context).kyLuc.tot(0);
+    final dangDo = TuyChon.cua(DichVuGame.cua(context).noi).vanDo();
     final tt = Theme.of(context).textTheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -176,7 +177,7 @@ class _ManChinhState extends State<ManChinh> with SingleTickerProviderStateMixin
             onPressed: () => _mo(const ManChoi()),
             style: kieuNutNgoi.copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(64))),
             icon: const Icon(Icons.play_arrow_rounded, size: 32),
-            label: const Text('Chơi ngay', style: TextStyle(fontSize: 20)),
+            label: FittedBox(fit: BoxFit.scaleDown, child: Text(dangDo == null ? 'Chơi ngay' : 'Chơi tiếp · ${dangDo.diem} điểm', style: const TextStyle(fontSize: 20))),
           ),
         ),
         const SizedBox(height: 12),

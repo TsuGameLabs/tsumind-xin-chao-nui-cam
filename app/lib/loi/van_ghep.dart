@@ -151,7 +151,6 @@ class VanGhep {
       }
       diem += cong;
       khung.add(Khung(ban: List.of(ban), hut: hut, diemCong: cong, diLac: diLac));
-      // Tượng Di Lặc lên đỉnh: rời bàn trước khi các ô rơi.
       _roi();
       khung.add(Khung(ban: List.of(ban)));
       uuTien = null;
@@ -225,6 +224,43 @@ class VanGhep {
     soDiLac = a.soDiLac;
     hoanTacCon--;
     return true;
+  }
+
+  /// Trạng thái đủ để chơi tiếp sau khi đóng app (không giữ lịch sử hoàn tác, chỉ giữ số lượt còn).
+  Map<String, Object?> thanhMap() => {
+        'ban': [for (final o in ban) o?.cap ?? 0],
+        'hang_doi': List.of(hangDoi),
+        'giu': giu,
+        'diem': diem,
+        'cap': capCaoNhat,
+        'di_lac': soDiLac,
+        'hoan_tac': hoanTacCon,
+      };
+
+  /// Dựng lại ván đã lưu; null nếu dữ liệu không hợp lệ hoặc ván đã hết.
+  static VanGhep? tuMap(Map<String, Object?> m, {int? hatGiong}) {
+    bool cap(Object? c, {int tu = 1}) => c is int && c >= tu && c <= capToiDa;
+    bool khongAm(Object? n) => n is int && n >= 0;
+    final b = m['ban'], h = m['hang_doi'], g = m['giu'];
+    if (b is! List || b.length != kichThuoc * kichThuoc || !b.every((c) => cap(c, tu: 0))) return null;
+    if (h is! List || h.length != 3 || !h.every(cap)) return null;
+    if (g != null && !cap(g)) return null;
+    if (!khongAm(m['diem']) || !cap(m['cap']) || !khongAm(m['di_lac']) || !khongAm(m['hoan_tac'])) return null;
+    final v = VanGhep(hatGiong: hatGiong);
+    for (var i = 0; i < b.length; i++) {
+      final c = b[i] as int;
+      v.ban[i] = c == 0 ? null : O(v._idKe++, c);
+    }
+    v.hangDoi
+      ..clear()
+      ..addAll(h.cast<int>());
+    v
+      ..giu = g as int?
+      ..diem = m['diem']! as int
+      ..capCaoNhat = m['cap']! as int
+      ..soDiLac = m['di_lac']! as int
+      ..hoanTacCon = min(soHoanTac, m['hoan_tac']! as int);
+    return v.het ? null : v;
   }
 
   /// Cho test và khôi phục: đặt bàn từ ma trận cấp (0 = trống).

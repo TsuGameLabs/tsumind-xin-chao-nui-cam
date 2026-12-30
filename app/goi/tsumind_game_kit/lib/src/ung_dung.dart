@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'am_thanh.dart';
 import 'cai_dat.dart';
 import 'chu_de.dart';
 import 'kho_luu.dart';
@@ -69,6 +70,7 @@ Future<void> chayGame({
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations(huong);
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  AmThanh.nap();
   final n = noi ?? await NoiLuuSharedPreferences.mo();
   runApp(UngDungGame(thongTin: thongTin, noi: n, manDau: manDau));
 }

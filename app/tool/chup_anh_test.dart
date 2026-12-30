@@ -6,6 +6,7 @@ import 'package:xin_chao_nui_cam/giao_dien/ket_qua.dart';
 import 'package:xin_chao_nui_cam/giao_dien/man_choi.dart';
 import 'package:xin_chao_nui_cam/giao_dien/man_phu.dart';
 import 'package:xin_chao_nui_cam/giao_dien/tuy_chon.dart';
+import 'package:xin_chao_nui_cam/loi/van_ghep.dart';
 import 'package:xin_chao_nui_cam/main.dart';
 
 import 'phong_chup.dart';
@@ -60,7 +61,7 @@ void main() {
   });
 
   // Ảnh rà soát (không đưa lên trang): Tối, kết quả, kỷ lục, cỡ chữ 2,0, máy tính bảng ngang.
-  Future<void> raSoat(WidgetTester t, String ten, Widget man, {bool toi = false, Size co = const Size(1080, 2340), double dpr = 2.625, double chu = 1, Future<void> Function()? lam}) async {
+  Future<void> raSoat(WidgetTester t, String ten, Widget man, {bool toi = false, Size co = const Size(1080, 2340), double dpr = 2.625, double chu = 1, Future<void> Function()? lam, bool vanDo = false}) async {
     t.view.physicalSize = co;
     t.view.devicePixelRatio = dpr;
     t.view.padding = FakeViewPadding(top: 24 * dpr, bottom: 24 * dpr);
@@ -70,6 +71,13 @@ void main() {
     final n = noi();
     CaiDat(n, thongTinGame.id).cheDoSang = toi ? CheDoSang.toi : CheDoSang.sang;
     TuyChon.cua(n).kham(4);
+    if (vanDo) {
+      final v = VanGhep(hatGiong: 11);
+      for (final c in [0, 1, 2, 3, 4, 0, 2]) {
+        v.tha(c);
+      }
+      TuyChon.cua(n).luuVan(v);
+    }
     await SoKyLuc(n, thongTinGame.id).ghi(0, KetQuaLuot(diem: 1234, sao: 1, giay: 0, luot: 4, ngay: DateTime(2026, 12, 27)));
     await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: n, manDau: (_) => man));
     await t.pumpAndSettle();
@@ -79,6 +87,7 @@ void main() {
   }
 
   testWidgets('rs chinh toi', (t) => raSoat(t, 'chinh-toi', const ManChinh(), toi: true));
+  testWidgets('rs chinh do dang', (t) => raSoat(t, 'chinh-do-dang', const ManChinh(), vanDo: true));
   testWidgets('rs chinh chu lon', (t) => raSoat(t, 'chinh-chu-2', const ManChinh(), co: const Size(750, 1334), dpr: 2, chu: 2));
   testWidgets('rs chinh ngang', (t) => raSoat(t, 'chinh-ngang', const ManChinh(), co: const Size(1280, 800), dpr: 1));
   testWidgets('rs choi toi', (t) => raSoat(t, 'choi-toi', const ManChoi(hatGiong: 11), toi: true, lam: () => thaNhieu(t)));

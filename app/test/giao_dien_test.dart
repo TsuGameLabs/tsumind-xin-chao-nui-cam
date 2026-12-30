@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 import 'package:xin_chao_nui_cam/giao_dien/man_choi.dart';
 import 'package:xin_chao_nui_cam/giao_dien/man_phu.dart';
+import 'package:xin_chao_nui_cam/giao_dien/tuy_chon.dart';
 import 'package:xin_chao_nui_cam/loi/van_ghep.dart';
 import 'package:xin_chao_nui_cam/main.dart';
 
@@ -57,6 +58,35 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Đầy bàn rồi!'), findsOneWidget);
     expect(SoKyLuc(n, thongTinGame.id).tot(0), isNotNull);
+  });
+
+  testWidgets('thoát giữa ván: màn chính mời chơi tiếp, mở lại đúng bàn cũ; chơi lại thì bỏ ván cũ', (t) async {
+    final n = noiDaXemHuongDan();
+    Future<void> moApp() async {
+      await t.pumpWidget(UngDungGame(key: UniqueKey(), thongTin: thongTinGame, noi: n, manDau: (_) => const ManChinh()));
+      await t.pumpAndSettle();
+    }
+
+    await moApp();
+    await t.tap(find.text('Chơi ngay'));
+    await t.pumpAndSettle();
+    for (final c in [0, 2, 4]) {
+      await t.tap(find.byKey(ValueKey('cot-$c')));
+      await t.pumpAndSettle();
+    }
+    final truoc = TuyChon.cua(n).vanDo()!;
+    expect(truoc.ban.whereType<O>().length, 3);
+    // Tắt app đột ngột rồi mở lại.
+    await moApp();
+    await t.tap(find.textContaining('Chơi tiếp'));
+    await t.pumpAndSettle();
+    expect(find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('o-')), findsNWidgets(3));
+    expect(TuyChon.cua(n).vanDo()!.maTran, truoc.maTran);
+    await t.tap(find.byTooltip('Tạm dừng'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Chơi lại'));
+    await t.pumpAndSettle();
+    expect(TuyChon.cua(n).vanDo(), isNull);
   });
 
   testWidgets('giữ và hoàn tác cập nhật nhãn', (t) async {
