@@ -118,6 +118,7 @@ Future<void> moHuongDan(BuildContext context) {
   final dv = DichVuGame.cua(context);
   return showModalBottomSheet<void>(
     context: context,
+    barrierLabel: 'Đóng hướng dẫn', // bản tiếng Việt của Flutter để nguyên chữ "Scrim", trình đọc màn hình sẽ đọc ra
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => _HuongDan(thongTin: dv.thongTin),

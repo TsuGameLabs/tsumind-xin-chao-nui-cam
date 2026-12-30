@@ -42,4 +42,14 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
+
+  testWidgets('hướng dẫn: trình đọc màn hình đọc lớp nền bằng tiếng Việt', (t) async {
+    final ngu = t.ensureSemantics();
+    await t.pumpWidget(UngDungGame(thongTin: tt, noi: NoiLuuBoNho(), manDau: (c) => TextButton(onPressed: () => moHuongDan(c), child: const Text('mở'))));
+    await t.tap(find.text('mở'));
+    await t.pumpAndSettle();
+    expect(find.bySemanticsLabel('Đóng hướng dẫn'), findsOneWidget);
+    expect(find.bySemanticsLabel('Scrim'), findsNothing);
+    ngu.dispose();
+  });
 }
