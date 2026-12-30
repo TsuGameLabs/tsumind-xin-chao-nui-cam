@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "product": "xin-chao-nui-cam",
+  "update_hosts": [
+    "tsumind.com",
+    "game.tsumind.com"
+  ],
+  "store": [],
+  "local_network": false,
+  "allow_open_in_browser": [
+    "game.tsumind.com",
+    "tsumind.com"
+  ],
+  "exceptions": [],
+  "os_components": [],
+  "scan_exclude": [
+    "tools/serve.mjs"
+  ]
+}

@@ -1,1 +1,25 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Cổng cập nhật (APP_INTEGRITY 2.1, 2.7): một GET bản kê và tải APK từ game.tsumind.com; cài một chạm; thông báo mở lại sau cập nhật.
+         Không quyền nào khác. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application android:allowBackup="false">
+        <!-- Activity trung chuyển nhận kết quả phiên PackageInstaller và mở màn xác nhận cài (2.7). Trong suốt, không vào danh sách gần đây. -->
+        <activity
+            android:name="com.tsumind.gamekit.TrungChuyenActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- Đường dự phòng mở lại app sau khi tự cập nhật (2.7.2): chỉ hiện thông báo khi chính app gây ra cập nhật. -->
+        <receiver
+            android:name="com.tsumind.gamekit.SauCapNhatReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
