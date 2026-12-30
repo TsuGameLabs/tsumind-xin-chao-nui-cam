@@ -8,7 +8,8 @@ mọi game nhận khi nâng thẻ.
 | --- | --- | --- |
 | `taoChuDe`, `TokenTsuMind` | `lib/src/chu_de.dart` | Chủ đề Material 3 Sáng/Tối theo token `DESIGN_SYSTEM.md`, màu nhấn riêng từng game |
 | `KhoLuu`, `NoiLuu` | `lib/src/kho_luu.dart` | Lưu JSON có phiên bản + di trú; dữ liệu hỏng không làm app sập (giữ bản hỏng ở `<id>.hong`) |
-| `CaiDat`, `PhanHoi` | `lib/src/cai_dat.dart` | Âm thanh, rung, giảm chuyển động, Sáng/Tối/Theo máy; phản hồi chạm không cần tệp âm thanh |
+| `CaiDat`, `PhanHoi` | `lib/src/cai_dat.dart` | Âm thanh, rung, giảm chuyển động, Sáng/Tối/Theo máy; phản hồi chạm |
+| `AmThanh`, `Tieng` | `lib/src/am_thanh.dart`, `android/` | Bảy tiếng ngắn trong `assets/am/` phát bằng `SoundPool`; sinh lại bằng `python3 tools/sinh-am-thanh.py`. Máy không phát được thì game vẫn chạy, chỉ không có tiếng |
 | `SoKyLuc`, `KetQuaLuot` | `lib/src/ky_luc.dart` | Kỷ lục theo cấp, sao 0-3, mở khoá cấp kế khi cấp trước có sao |
 | `chayGame`, `UngDungGame`, `DichVuGame`, `TuTamDung` | `lib/src/ung_dung.dart` | Khởi động app, khoá hướng, cung cấp dịch vụ xuống cây widget, tự tạm dừng khi rời app |
 | `ManMoDau`, `ManCaiDat`, `ManGioiThieu`, `moHuongDan`, `moTamDung`, `moKetQua`, `HangSao`, `OSoLieu` | `lib/src/man_hinh.dart` | Các màn và hộp thoại chung |
