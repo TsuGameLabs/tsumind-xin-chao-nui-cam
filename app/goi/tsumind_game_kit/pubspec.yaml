@@ -1,6 +1,6 @@
 name: tsumind_game_kit
 description: Khung giao diện và dịch vụ dùng chung cho các app trò chơi TsuMIND (ADR-0002 game-kit).
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 
 environment:
@@ -20,3 +20,12 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+
+flutter:
+  assets:
+    - assets/am/
+  plugin:
+    platforms:
+      android:
+        package: com.tsumind.gamekit
+        pluginClass: AmThanhPlugin

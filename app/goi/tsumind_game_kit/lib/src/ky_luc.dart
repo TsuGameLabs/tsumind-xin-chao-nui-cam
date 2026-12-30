@@ -55,8 +55,9 @@ class SoKyLuc {
   int tongSao(int soCap) => [for (var i = 0; i < soCap; i++) sao(i)].fold(0, (a, b) => a + b);
   bool daMo(int cap) => cap == 0 || sao(cap - 1) > 0;
 
-  /// Ghi kết quả; trả về true nếu là kỷ lục mới của cấp.
+  /// Ghi kết quả; trả về true nếu là kỷ lục mới của cấp. Lượt không điểm, không sao thì không vào bảng.
   Future<bool> ghi(int cap, KetQuaLuot k) async {
+    if (k.diem <= 0 && k.sao == 0) return false;
     final ds = [...?_cap[cap], k]..sort((a, b) => a.totHon(b) ? -1 : (b.totHon(a) ? 1 : 0));
     final moi = identical(ds.first, k);
     _cap[cap] = ds.take(soTopMoiCap).toList();

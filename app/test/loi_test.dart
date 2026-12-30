@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xin_chao_nui_cam/loi/van_ghep.dart';
 
@@ -152,5 +154,24 @@ void main() {
       expect(v.het, isTrue, reason: 'hạt $h');
       expect(v.diem, greaterThan(0));
     }
+  });
+
+  test('lưu và mở lại ván: khớp mọi trạng thái; dữ liệu hỏng hoặc ván đã hết thì bỏ', () {
+    final v = VanGhep(hatGiong: 3);
+    for (var i = 0; i < 9; i++) {
+      v.tha(i % kichThuoc);
+    }
+    v
+      ..doiGiu()
+      ..hoanTac();
+    final m = v.thanhMap();
+    final w = VanGhep.tuMap(jsonDecode(jsonEncode(m)) as Map<String, Object?>)!;
+    expect(w.thanhMap(), m);
+    expect(w.ban.whereType<O>().map((o) => o.id).toSet().length, w.ban.whereType<O>().length, reason: 'mã ô không trùng');
+    expect(w.tha(0) != null || w.cotDay(0), isTrue);
+    expect(VanGhep.tuMap(const {}), isNull);
+    expect(VanGhep.tuMap({...m, 'ban': [1, 2]}), isNull);
+    expect(VanGhep.tuMap({...m, 'hang_doi': [1, 9, 1]}), isNull);
+    expect(VanGhep.tuMap({...m, 'ban': [for (var i = 0; i < 25; i++) 1 + i % 2]}), isNull);
   });
 }

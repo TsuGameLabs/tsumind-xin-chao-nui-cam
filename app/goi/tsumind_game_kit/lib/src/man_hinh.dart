@@ -413,7 +413,8 @@ class OSoLieu extends StatelessWidget {
 /// Hộp thoại tạm dừng: Tiếp tục / Chơi lại / Về màn chính. Trả về lựa chọn.
 enum LuaChonTamDung { tiepTuc, choiLai, veManChinh }
 
-Future<LuaChonTamDung> moTamDung(BuildContext context) async {
+/// [ghiChu]: một dòng trên các nút, vd. "Ván này được giữ lại khi về màn chính".
+Future<LuaChonTamDung> moTamDung(BuildContext context, {String? ghiChu}) async {
   final r = await showDialog<LuaChonTamDung>(
     context: context,
     barrierDismissible: false,
@@ -423,6 +424,7 @@ Future<LuaChonTamDung> moTamDung(BuildContext context) async {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (ghiChu != null) ...[Text(ghiChu, textAlign: TextAlign.center), const SizedBox(height: 16)],
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
@@ -456,13 +458,13 @@ Future<LuaChonTamDung> moTamDung(BuildContext context) async {
   return r ?? LuaChonTamDung.tiepTuc;
 }
 
-/// Kết quả một lượt: sao, số liệu, kỷ lục mới; nút Chơi lại / Cấp tiếp (nếu có) / Về.
+/// Kết quả một lượt: sao, số liệu, kỷ lục mới; nút Chơi lại / Cấp tiếp (nếu có) / Về. [sao] null: lượt không chấm sao.
 enum LuaChonKetQua { choiLai, capTiep, veManChinh }
 
 Future<LuaChonKetQua> moKetQua(
   BuildContext context, {
   required String tieuDe,
-  required int sao,
+  required int? sao,
   required List<(String, String)> soLieu,
   bool kyLucMoi = false,
   bool coCapTiep = false,
@@ -478,7 +480,7 @@ Future<LuaChonKetQua> moKetQua(
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            HangSao(sao: sao, co: 44),
+            if (sao != null) HangSao(sao: sao, co: 44),
             if (kyLucMoi) ...[
               const SizedBox(height: 8),
               Text('Kỷ lục mới!', style: tt.titleMedium?.copyWith(color: TokenTsuMind.thanhCong, fontWeight: FontWeight.w800)),

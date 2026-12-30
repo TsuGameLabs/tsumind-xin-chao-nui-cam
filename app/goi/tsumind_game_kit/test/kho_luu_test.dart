@@ -68,6 +68,13 @@ void main() {
       expect(s.sao(0), 3);
     });
 
+    test('lượt 0 điểm không phải kỷ lục và không vào bảng', () async {
+      final s = SoKyLuc(NoiLuuBoNho(), 'g');
+      expect(await s.ghi(0, kq(0, 0, 5)), isFalse);
+      expect(s.tot(0), isNull);
+      expect(await s.ghi(0, kq(1, 0, 5)), isTrue);
+    });
+
     test('giữ tối đa soTopMoiCap và đọc lại được', () async {
       final n = NoiLuuBoNho();
       final s = SoKyLuc(n, 'g', soTopMoiCap: 3);
