@@ -4,7 +4,10 @@ import android.content.res.AssetFileDescriptor;
 import android.content.res.AssetManager;
 import android.media.AudioAttributes;
 import android.media.SoundPool;
+import android.app.NotificationManager;
 import androidx.annotation.NonNull;
+import io.flutter.embedding.engine.plugins.activity.ActivityAware;
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding;
 import io.flutter.embedding.engine.plugins.FlutterPlugin;
 import io.flutter.plugin.common.MethodCall;
 import io.flutter.plugin.common.MethodChannel;
@@ -14,7 +17,9 @@ import java.util.List;
 import java.util.Map;
 
 // Phát âm thanh ngắn bằng SoundPool: trễ thấp, chồng được nhiều tiếng, không giành quyền phát nhạc của app khác.
-public final class AmThanhPlugin implements FlutterPlugin, MethodChannel.MethodCallHandler {
+public final class AmThanhPlugin implements FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler {
+    private MethodChannel kenhCapNhat;
+    private CapNhat capNhat;
     private MethodChannel kenh;
     private FlutterPluginBinding noi;
     private SoundPool pool;
@@ -25,11 +30,38 @@ public final class AmThanhPlugin implements FlutterPlugin, MethodChannel.MethodC
         noi = b;
         kenh = new MethodChannel(b.getBinaryMessenger(), "tsumind_game_kit/am_thanh");
         kenh.setMethodCallHandler(this);
+        // Cổng cập nhật (APP_INTEGRITY 2.7) dùng chung gói với âm thanh để app chỉ có một plugin Android.
+        capNhat = new CapNhat(b.getApplicationContext());
+        kenhCapNhat = new MethodChannel(b.getBinaryMessenger(), CapNhat.KENH);
+        kenhCapNhat.setMethodCallHandler(capNhat);
+    }
+
+    @Override
+    public void onAttachedToActivity(@NonNull ActivityPluginBinding b) {
+        capNhat.datHoatDong(b.getActivity());
+        // Đã mở lại sau cập nhật: gỡ thông báo "Đã cập nhật" (một lần).
+        b.getActivity().getSystemService(NotificationManager.class).cancel(SauCapNhatReceiver.MA_THONG_BAO);
+    }
+
+    @Override
+    public void onDetachedFromActivityForConfigChanges() {
+        capNhat.datHoatDong(null);
+    }
+
+    @Override
+    public void onReattachedToActivityForConfigChanges(@NonNull ActivityPluginBinding b) {
+        capNhat.datHoatDong(b.getActivity());
+    }
+
+    @Override
+    public void onDetachedFromActivity() {
+        capNhat.datHoatDong(null);
     }
 
     @Override
     public void onDetachedFromEngine(@NonNull FlutterPluginBinding b) {
         kenh.setMethodCallHandler(null);
+        kenhCapNhat.setMethodCallHandler(null);
         if (pool != null) pool.release();
         pool = null;
         ma.clear();

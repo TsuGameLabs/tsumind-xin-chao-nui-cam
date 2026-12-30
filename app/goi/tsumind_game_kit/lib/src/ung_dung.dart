@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 
 import 'am_thanh.dart';
 import 'cai_dat.dart';
+import 'cap_nhat/cong.dart';
+import 'cap_nhat/man_khoa.dart';
 import 'chu_de.dart';
 import 'kho_luu.dart';
 import 'ky_luc.dart';
@@ -35,7 +37,7 @@ class ThongTinGame {
   final List<(String, String, IconData)> cachChoi;
   final Color? mauNhan;
 
-  /// Trang giới thiệu, vd. `https://lat-manh-ghep.tsumind.com` (chỉ hiển thị chữ - app không có quyền mạng).
+  /// Trang giới thiệu, vd. `https://lat-manh-ghep.tsumind.com` (chỉ hiển thị chữ; mở trang bằng "Tải thủ công" của cổng cập nhật).
   final String? trangWeb;
 }
 
@@ -66,20 +68,30 @@ Future<void> chayGame({
   required Widget Function(BuildContext) manDau,
   List<DeviceOrientation> huong = const [DeviceOrientation.portraitUp],
   NoiLuu? noi,
+  CongCapNhat? cong,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations(huong);
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   AmThanh.nap();
   final n = noi ?? await NoiLuuSharedPreferences.mo();
-  runApp(UngDungGame(thongTin: thongTin, noi: n, manDau: manDau));
+  // Cổng cập nhật chỉ chạy ở app thật (chayGame); test dựng UngDungGame thẳng nên không gọi mạng.
+  runApp(
+    UngDungGame(
+      thongTin: thongTin,
+      noi: n,
+      manDau: manDau,
+      cong: cong ?? CongCapNhat(sanPham: thongTin.id, phienBan: thongTin.phienBan, kho: n),
+    ),
+  );
 }
 
 class UngDungGame extends StatefulWidget {
-  const UngDungGame({super.key, required this.thongTin, required this.noi, required this.manDau});
+  const UngDungGame({super.key, required this.thongTin, required this.noi, required this.manDau, this.cong});
   final ThongTinGame thongTin;
   final NoiLuu noi;
   final Widget Function(BuildContext) manDau;
+  final CongCapNhat? cong;
 
   @override
   State<UngDungGame> createState() => _UngDungGameState();
@@ -113,6 +125,7 @@ class _UngDungGameState extends State<UngDungGame> {
           // Một locale duy nhất, không dò ngôn ngữ máy (ADR-0021). `GlobalMaterialLocalizations.delegates` của material_ui
           // đã gồm chuỗi Material, Cupertino, Widgets.
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          builder: widget.cong == null ? null : (context, child) => LopCongCapNhat(cong: widget.cong!, child: child!),
           home: Builder(builder: widget.manDau),
         ),
       ),

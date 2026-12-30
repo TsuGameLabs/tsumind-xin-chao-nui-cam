@@ -10,6 +10,9 @@ abstract class NoiLuu {
   String? doc(String khoa);
   Future<void> ghi(String khoa, String giaTri);
   Future<void> xoa(String khoa);
+
+  /// Mọi giá trị đã lưu (để xuất dữ liệu cho người dùng, I6). Mặc định rỗng.
+  Map<String, String> tatCa() => const {};
 }
 
 class NoiLuuSharedPreferences implements NoiLuu {
@@ -24,6 +27,11 @@ class NoiLuuSharedPreferences implements NoiLuu {
   Future<void> ghi(String khoa, String giaTri) => _p.setString(khoa, giaTri);
   @override
   Future<void> xoa(String khoa) => _p.remove(khoa);
+  @override
+  Map<String, String> tatCa() => {
+    for (final k in _p.getKeys())
+      if (_p.get(k) is String) k: _p.getString(k)!,
+  };
 }
 
 class NoiLuuBoNho implements NoiLuu {
@@ -34,6 +42,8 @@ class NoiLuuBoNho implements NoiLuu {
   Future<void> ghi(String khoa, String giaTri) async => du[khoa] = giaTri;
   @override
   Future<void> xoa(String khoa) async => du.remove(khoa);
+  @override
+  Map<String, String> tatCa() => Map.of(du);
 }
 
 /// Kho lưu có phiên bản + di trú (thay `taoKhoLuu` của khung web cũ). Dữ liệu D0, chỉ trên thiết bị.

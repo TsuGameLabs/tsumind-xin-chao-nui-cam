@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "product": "xin-chao-nui-cam",
+  "channels": [
+    "github"
+  ],
+  "platforms": [
+    "android"
+  ],
+  "update_gate": {
+    "since": "1.1.1",
+    "test": "app/goi/tsumind_game_kit/test/cap_nhat_test.dart",
+    "badge": {
+      "na": "Game không có thanh tiêu đề/menu để ghép huy hiệu; bản cũ bị khoá hẳn bằng modal (mục 2.2), không có trạng thái chấm than"
+    },
+    "silent_test": "app/goi/tsumind_game_kit/test/cap_nhat_test.dart",
+    "no_skip_test": {
+      "test": "app/goi/tsumind_game_kit/test/cap_nhat_test.dart",
+      "case": "có bản mới: khoá, không có nút bỏ qua, đúng câu chữ, game bị gỡ khỏi cây"
+    },
+    "unofficial_test": "app/goi/tsumind_game_kit/test/cap_nhat_test.dart"
+  },
+  "legacy_mechanism": null,
+  "install_scope": "sandbox",
+  "silent_update": true
+}
