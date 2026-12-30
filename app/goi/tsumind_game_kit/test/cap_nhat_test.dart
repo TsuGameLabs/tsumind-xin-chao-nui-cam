@@ -274,7 +274,7 @@ void main() {
       await expectLater(kiem(tot(abi: 'armeabi-v7a')), throwsA(isA<LoiBanKe>()));
       await expectLater(kiem({...tot(), 'product': 'game-khac'}), throwsA(isA<LoiBanKe>()));
       await expectLater(kiem({...tot(), 'asset': 'tsumind-chu-chim-vo-canh-1.1.1-arm64-v8a.apk/../x'}), throwsA(isA<LoiBanKe>()));
-      await expectLater(kiem({...tot(), 'size': 11 * 1024 * 1024}), throwsA(isA<LoiBanKe>()));
+      await expectLater(kiem({...tot(), 'size': 21 * 1024 * 1024}), throwsA(isA<LoiBanKe>()));
       await expectLater(kiem({...tot(), 'sha256': 'XYZ'}), throwsA(isA<LoiBanKe>()));
     });
 

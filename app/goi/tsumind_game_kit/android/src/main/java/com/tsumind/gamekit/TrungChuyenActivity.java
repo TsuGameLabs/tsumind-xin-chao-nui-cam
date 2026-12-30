@@ -30,6 +30,15 @@ public final class TrungChuyenActivity extends Activity {
             if (xacNhan != null) startActivity(xacNhan);
         } else if (tt == PackageInstaller.STATUS_SUCCESS) {
             CapNhat.ketQua("xong", null);
+            // Mở lại app ở bản mới (2.7.2). Android 15+ có thể chặn: khi đó còn thông báo của SauCapNhatReceiver.
+            Intent mo = getPackageManager().getLaunchIntentForPackage(getPackageName());
+            if (mo != null) {
+                try {
+                    startActivity(mo.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (RuntimeException ignored) {
+                    // Bị chặn thì người chơi mở lại từ thông báo.
+                }
+            }
         } else {
             CapNhat.ketQua("loi", tt == PackageInstaller.STATUS_FAILURE_ABORTED ? "huy" : "cai_" + tt);
         }

@@ -18,7 +18,11 @@
       "test": "app/goi/tsumind_game_kit/test/cap_nhat_test.dart",
       "case": "có bản mới: khoá, không có nút bỏ qua, đúng câu chữ, game bị gỡ khỏi cây"
     },
-    "unofficial_test": "app/goi/tsumind_game_kit/test/cap_nhat_test.dart"
+    "unofficial_test": "app/goi/tsumind_game_kit/test/cap_nhat_test.dart",
+    "relaunch": {
+      "test": "app/goi/tsumind_game_kit/test/mo_lai_test.dart",
+      "device_check": "31/12/2026 - máy ảo Android 16, bản thử Luyện Gõ Phím 1.1.1 lên 1.1.2 (mã chung của 5 game, tải giả lập từ tệp trên máy): hệ điều hành chặn tự mở, thông báo 'Đã cập nhật - Chạm để mở lại' hiện và chạm vào mở đúng bản mới. Chưa thử trên máy thật"
+    }
   },
   "legacy_mechanism": null,
   "install_scope": "sandbox",

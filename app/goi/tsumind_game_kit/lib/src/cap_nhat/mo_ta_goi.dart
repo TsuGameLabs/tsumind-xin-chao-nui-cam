@@ -22,7 +22,7 @@ class MoTaGoi {
   final String sha256;
 
   static const toiDaByte = 16 * 1024;
-  static const tranGoi = 10 * 1024 * 1024; // hạn mức APK mỗi ABI (APP_INTEGRITY 8.1)
+  static const tranGoi = 20 * 1024 * 1024; // APK THÔ mỗi ABI, bằng TRAN_THO trong android.yml (ADR-0002 mục 3.3); 10 MiB là trần đã nén
 
   /// Tên tệp APK đúng khuôn của site `game.tsumind.com/tai/` (ADR-0003).
   static String tenTep(String id, String phienBan, String abi) => 'tsumind-$id-$phienBan-$abi.apk';

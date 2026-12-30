@@ -275,7 +275,9 @@ final class CapNhat implements MethodChannel.MethodCallHandler {
 
     private void commit() {
         try {
-            Intent i = new Intent(ctx, TrungChuyenActivity.class).setAction(HANH_DONG);
+            // Task riêng cho mỗi kết quả: chung task thì kết quả "đã huỷ" (hết 60 giây) kéo màn xác nhận cũ, đã vô hiệu, lên trước mặt.
+            Intent i = new Intent(ctx, TrungChuyenActivity.class).setAction(HANH_DONG)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
             int co = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
             PendingIntent p;
             if (Build.VERSION.SDK_INT >= 34) {

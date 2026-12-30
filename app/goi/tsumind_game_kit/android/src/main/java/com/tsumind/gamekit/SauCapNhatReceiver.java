@@ -34,7 +34,8 @@ public final class SauCapNhatReceiver extends BroadcastReceiver {
         } else {
             b = new Notification.Builder(c);
         }
-        b.setSmallIcon(c.getApplicationInfo().icon).setContentTitle("Đã cập nhật").setContentText("Chạm để mở lại").setContentIntent(p).setAutoCancel(true);
+        // Biểu tượng nhỏ chỉ lấy lớp trong suốt: icon app nền đặc sẽ thành ô vuông trắng, nên dùng hình có sẵn của hệ thống.
+        b.setSmallIcon(android.R.drawable.stat_sys_download_done).setContentTitle("Đã cập nhật").setContentText("Chạm để mở lại").setContentIntent(p).setAutoCancel(true);
         nm.notify(MA_THONG_BAO, b.build());
     }
 
