@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'chu_ky.dart';
 import 'phien_ban.dart';
 
-/// Khoá công khai ký bản kê, ghim lúc dựng (`kid` → Ed25519 base64url). Nguồn: `tsumind.com/.well-known/tsudev/versions-jwks.json`.
+/// Khoá công khai ký bản kê, ghim lúc dựng (`kid` → Ed25519 base64url). Nguồn: tệp `versions-jwks.json` cạnh bản kê (`nguon.dart`).
 /// Khoá có xoay: thêm `kid` mới vào đây, không thay thế cứng một khoá.
 const khoaBanKe = {'tsu-versions-2026b': '6WL-wocmhJK_ULIwy9UUcedAKT5jJZ3tEIliytVk4q0'};
 
