@@ -19,6 +19,6 @@ hoặc kênh nêu trong `.standards/SECURITY.md`. Kèm mô tả, bước tái hi
 - Không tải tài nguyên từ máy chủ ngoài (CDN, phông web, analytics); mọi tệp đi kèm repo.
 - Repo còn `web/`: CSP nghiêm trong `web/_headers`. Bản máy tính Tauri (nếu có): CSP ở `src-tauri/tauri.conf.json`. Cả hai: không
   `unsafe-eval`, không nới CSP để chữa lỗi.
-- Bí mật không bao giờ vào repo. Org gói Free nên repo private KHÔNG có secret scanning / push protection phía
-  GitHub: lớp chặn là hook `.githooks/pre-commit` + CI (gitleaks binary ghim sha256, không chấp nhận `gitleaks:allow`).
+- Bí mật không bao giờ vào repo. Repo công khai: mọi thứ đã đẩy lên coi như đã lộ, phải thu hồi chứ không chỉ xoá. GitHub đã bật secret scanning
+  và push protection; lớp chặn của mình là hook `.githooks/pre-commit` + CI (gitleaks binary ghim sha256, không chấp nhận `gitleaks:allow`).
 - Phụ thuộc npm (nếu có) ghim bằng lockfile, cài bằng `npm ci`; `npm audit` trước phát hành.
