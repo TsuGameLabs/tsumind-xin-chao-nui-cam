@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 # Hook pre-commit của repo game TsuMIND (bật: npm run prepare -> git config core.hooksPath .githooks).
-# Repo private ở org gói Free KHÔNG có secret scanning / push protection phía GitHub: hook này + CI là lớp chặn.
+# Repo công khai: bí mật đã đẩy lên là đã lộ. Hook này chặn trước khi commit; CI và push protection của GitHub là lớp sau.
 # Không bỏ qua bằng --no-verify. TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsumind-game-kit (khung/).
 set -eu
 if command -v gitleaks >/dev/null 2>&1; then
