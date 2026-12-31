@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
@@ -75,6 +76,7 @@ class _May implements MayCai {
   bool loiKy = false, duocCai = true;
   String? abiMay = 'arm64-v8a';
   Object? loiTai;
+  Completer<void>? choTai;
   final goi = <String>[];
   (PhaCai, String?) tt = (PhaCai.dangCho, null);
 
@@ -91,6 +93,7 @@ class _May implements MayCai {
   @override
   Future<void> tai({required String url, required int byte, required String sha256}) async {
     goi.add('tai $url');
+    await choTai?.future;
     if (loiTai != null) throw loiTai!;
   }
 
@@ -101,7 +104,11 @@ class _May implements MayCai {
   @override
   Future<(PhaCai, String?)> trangThai() async => tt;
   @override
-  Future<void> huy() async => goi.add('huy');
+  Future<void> huy() async {
+    goi.add('huy');
+    choTai?.completeError(PlatformException(code: 'huy'));
+    choTai = null;
+  }
   @override
   Future<void> moTrang(String url) async => goi.add('moTrang $url');
   @override
@@ -409,6 +416,77 @@ void main() {
       may.loiTai = null;
       await c.capNhatNgay();
       expect(may.goi.last, 'cai');
+    });
+
+    testWidgets('đang tải: có nút Huỷ tải; bấm thì về modal khoá, không báo lỗi, không cài', (t) async {
+      late CongCapNhat c;
+      late _May may;
+      await t.runAsync(() async {
+        (c, may) = await dung();
+        may.choTai = Completer<void>();
+        unawaited(c.capNhatNgay());
+        while (c.buoc != BuocCapNhat.dangTai) {
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        }
+      });
+      await t.pumpWidget(MaterialApp(home: ListenableBuilder(listenable: c, builder: (_, _) => ManKhoa(cong: c))));
+      await t.runAsync(() async {
+        await t.tap(find.text('Huỷ tải'));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await t.pump();
+      expect(c.buoc, BuocCapNhat.roi);
+      expect(c.loi, isNull);
+      expect(c.daKhoa, isTrue);
+      expect(may.goi, contains('huy'));
+      expect(may.goi, isNot(contains('cai')));
+      expect(find.text('Huỷ tải'), findsNothing);
+      expect(find.text('Cập nhật ngay'), findsOneWidget);
+    });
+
+    test('Windows: theo kênh `windows`, tải bộ cài x64; kênh `github` của bản Android không khoá bản Windows', () async {
+      Uint8List banKe(Map<String, String> kenh) => utf8.encode(
+        jsonEncode({
+          'v': 1,
+          'issued_at': _bay.millisecondsSinceEpoch ~/ 1000 - 60,
+          'expires_at': _bay.millisecondsSinceEpoch ~/ 1000 + 3600,
+          'products': {
+            'chu-chim-vo-canh': {
+              'channels': {
+                for (final k in kenh.entries) k.key: {'latest': k.value},
+              },
+            },
+          },
+        }),
+      );
+      final nd = utf8.encode(jsonEncode({...goi(v: '1.2.1'), 'platform': 'windows', 'arch': 'x64', 'asset': 'tsumind-chu-chim-vo-canh_1.2.1_windows-x64-setup.exe'}));
+      final ky = await khoa.ky(nd);
+      final may = _May()..abiMay = 'x64';
+      final n = _Nguon(khoa)..nd = banKe({'github': '9.9.9', 'windows': '1.2.0'});
+      final c = CongCapNhat(
+        sanPham: 'chu-chim-vo-canh',
+        phienBan: '1.2.0',
+        kho: NoiLuuBoNho(),
+        may: may,
+        nguon: n,
+        khoa: khoa.ds,
+        khoaCapNhat: khoa.ds,
+        bayGio: () => _bay,
+        vanTayChinhThuc: '',
+        kenh: 'windows',
+        nenTang: 'windows',
+        taiMoTa: (u) async {
+          expect(u.path, startsWith('/tai/tsumind-chu-chim-vo-canh_1.2.1_update-windows-x64.json'));
+          return (noiDung: u.path.endsWith('.sig') ? ascii.encode(ky) : nd, chuKy: '');
+        },
+      );
+      await c.kiem();
+      expect(c.daKhoa, isFalse);
+      n.nd = banKe({'github': '1.1.1', 'windows': '1.2.1'});
+      await c.kiem();
+      expect(c.canLen?.chu, '1.2.1');
+      await c.capNhatNgay();
+      expect(may.goi, containsAllInOrder(['tai https://game.tsumind.com/tai/tsumind-chu-chim-vo-canh_1.2.1_windows-x64-setup.exe', 'cai']));
     });
 
     test('(f) mô tả gói ký đúng nhưng version ≠ latest của bản kê ⇒ dừng', () async {

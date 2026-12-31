@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 /// Giai đoạn của phiên cài bản mới tại máy.
 enum PhaCai { roi, dangCho, daGui, xong, loi }
 
-/// Cầu nối tới phần Android (PackageInstaller, chứng thư ký, mở trang). Tách thành giao diện để test thay bằng bản giả.
+/// Cầu nối tới phần cài đặt của hệ điều hành (Android: PackageInstaller; Windows: bộ cài Inno Setup). Tách thành giao diện để test thay bằng bản giả.
 abstract interface class MayCai {
   /// Vân tay SHA-256 (hex thường) của các chứng thư đang ký gói app.
   Future<List<String>> chuKyGoi();

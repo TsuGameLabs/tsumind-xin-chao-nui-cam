@@ -6,9 +6,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../kho_luu.dart';
+import '../nen_tang.dart';
 import 'ban_ke.dart';
 import 'chu_ky.dart';
 import 'may_cai.dart';
+import 'may_cai_windows.dart';
 import 'mo_ta_goi.dart';
 import 'nguon.dart';
 import 'phien_ban.dart';
@@ -32,7 +34,8 @@ const _trangGame = 'https://game.tsumind.com';
 
 /// Cổng cập nhật của một game (APP_INTEGRITY 2.1, 2.2, 2.3, 2.7).
 ///
-/// Khoá khi bản kê (vừa tải hoặc đã đệm) có `latest` mới hơn bản đang chạy trên kênh `github` của nền tảng `android`, hoặc khi chứng thư
+/// Khoá khi bản kê (vừa tải hoặc đã đệm) có `latest` mới hơn bản đang chạy trên kênh của nền tảng đang chạy
+/// (Android: `github`; Windows: `windows`, ADR-0004), hoặc khi chứng thư
 /// ký APK khác vân tay đã ghim. Tải bản kê mới trước; chỉ khi không tải được bản nào dùng được mới xét bản đệm. Máy chủ hạ `latest`
 /// (nâng nhầm) thì lượt kiểm sau tự mở khoá.
 class CongCapNhat extends ChangeNotifier {
@@ -40,18 +43,20 @@ class CongCapNhat extends ChangeNotifier {
     required this.sanPham,
     required String phienBan,
     required NoiLuu kho,
-    MayCai may = const MayCaiAndroid(),
+    MayCai? may,
     NguonBanKe? nguon,
     TaiMoTa? taiMoTa,
     Map<String, String> khoa = khoaBanKe,
     Map<String, String>? khoaCapNhat,
     DateTime Function()? bayGio,
     String vanTayChinhThuc = vanTayKyGhim,
-    this.kenh = 'github',
-    this.nenTang = 'android',
-  }) : dangChay = PhienBan.thu(phienBan),
+    String? kenh,
+    String? nenTang,
+  }) : kenh = kenh ?? (laWindows ? 'windows' : 'github'),
+       nenTang = nenTang ?? (laWindows ? 'windows' : 'android'),
+       dangChay = PhienBan.thu(phienBan),
        _kho = kho,
-       _may = may,
+       _may = may ?? (laWindows ? MayCaiWindows() : const MayCaiAndroid()),
        _nguon = nguon ?? NguonBanKeHttp(),
        _taiMoTa = taiMoTa ?? _taiMoTaHttp,
        _khoa = khoa,
@@ -84,6 +89,7 @@ class CongCapNhat extends ChangeNotifier {
   BanKeChuaKiem? _cuoi;
   Future<void>? _dangChay;
   bool _huy = false;
+  bool _huyTai = false;
   Timer? _hen;
   DateTime? _lanKiemCuoi;
 
@@ -230,7 +236,7 @@ class CongCapNhat extends ChangeNotifier {
         return;
       }
       unawaited(_may.xinThongBao());
-      final goc = Uri.parse('$_trangGame/tai/tsumind-${sanPham}_${v.chu}_update-android-$abi.json');
+      final goc = Uri.parse('$_trangGame/tai/tsumind-${sanPham}_${v.chu}_update-$nenTang-$abi.json');
       final nd = await _taiMoTa(goc);
       final ky = await _taiMoTa(goc.replace(path: '${goc.path}.sig'));
       final mo = await MoTaGoi.kiem(
@@ -241,7 +247,9 @@ class CongCapNhat extends ChangeNotifier {
         abi: abi,
         moiNhat: v,
         dangChay: dangChay!,
+        nenTang: nenTang,
       );
+      _huyTai = false;
       _datBuoc(BuocCapNhat.dangTai, tienDo: 0);
       final tai = _may.tai(url: '$_trangGame/tai/${mo.tep}', byte: mo.byte, sha256: mo.sha256);
       final dong = Timer.periodic(const Duration(milliseconds: 400), (_) async {
@@ -253,13 +261,22 @@ class CongCapNhat extends ChangeNotifier {
       } finally {
         dong.cancel();
       }
+      if (_huyTai) return _datBuoc(BuocCapNhat.roi);
       _datBuoc(BuocCapNhat.dangCai);
       await _may.cai();
       unawaited(_choKetQua());
     } on Object catch (e) {
+      if (_huyTai) return _datBuoc(BuocCapNhat.roi);
       debugPrint('Cổng cập nhật: lỗi cập nhật (${e.runtimeType})');
       _datBuoc(BuocCapNhat.loi, loi: _moTaLoi(e));
     }
+  }
+
+  /// Huỷ khi đang tải: bỏ tệp dở, về modal khoá, bấm lại được.
+  Future<void> huyTai() async {
+    if (_buoc != BuocCapNhat.dangTai) return;
+    _huyTai = true;
+    await _may.huy();
   }
 
   Future<void> _choKetQua() async {
@@ -273,13 +290,14 @@ class CongCapNhat extends ChangeNotifier {
 
   String _moTaLoi(Object e) {
     if (e is PlatformException && e.code == 'sha256') return 'Tệp tải về không khớp, đã bỏ. Bấm Cập nhật ngay để thử lại.';
+    if (e is PlatformException && e.code == 'cai') return 'Không cài được bản mới. Bấm Cập nhật ngay để thử lại.';
     if (e is LoiBanKe) return 'Không xác minh được bản cập nhật. Hãy dùng Tải thủ công.';
     return 'Không tải được bản cập nhật. Kiểm tra mạng rồi bấm Cập nhật ngay để thử lại.';
   }
 
   Future<void> taiThuCong() => _may.moTrang(trangTai);
 
-  /// Xuất dữ liệu người dùng (I6): chia sẻ bản JSON của mọi giá trị đã lưu của game này.
+  /// Xuất dữ liệu người dùng (I6): chia sẻ (Android) hoặc ghi vào thư mục Tải xuống (Windows) bản JSON của mọi giá trị đã lưu của game này.
   Future<void> xuatDuLieu() => _may.chiaSe(const JsonEncoder.withIndent('  ').convert({'game': sanPham, 'phien_ban': dangChay?.chu, 'du_lieu': {..._kho.tatCa()..remove(khoaDem)}}));
 
   @override

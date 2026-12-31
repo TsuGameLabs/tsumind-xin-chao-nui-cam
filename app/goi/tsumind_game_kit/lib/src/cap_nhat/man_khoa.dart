@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../nen_tang.dart';
 import 'cong.dart';
 
 /// Lớp phủ của cổng cập nhật, đặt trong `MaterialApp.builder`. Khi bị khoá thì GỠ HẲN cây game (dừng mọi bộ đếm, vòng chơi, tiếng)
@@ -85,7 +86,7 @@ class ManKhoa extends StatelessWidget {
                       const SizedBox(height: 16),
                       const LinearProgressIndicator(),
                       const SizedBox(height: 8),
-                      Text(b == BuocCapNhat.dangCai ? 'Đang cài đặt… hãy xác nhận khi hệ thống hỏi.' : 'Đang kiểm tra…', textAlign: TextAlign.center, style: tt.bodyMedium),
+                      Text(b == BuocCapNhat.dangCai ? (laWindows ? 'Đang cài đặt… trò chơi sẽ tự mở lại.' : 'Đang cài đặt… hãy xác nhận khi hệ thống hỏi.') : 'Đang kiểm tra…', textAlign: TextAlign.center, style: tt.bodyMedium),
                     ],
                     if (!khongCT && b == BuocCapNhat.canQuyenCai) ...[
                       const SizedBox(height: 16),
@@ -105,6 +106,10 @@ class ManKhoa extends StatelessWidget {
                     if (!khongCT && cong.coTheCaiMotCham && cong.loi != null) ...[
                       const SizedBox(height: 8),
                       TextButton(onPressed: cong.taiThuCong, child: const Text('Tải thủ công')),
+                    ],
+                    if (!khongCT && b == BuocCapNhat.dangTai) ...[
+                      const SizedBox(height: 8),
+                      TextButton(onPressed: cong.huyTai, child: const Text('Huỷ tải')),
                     ],
                     const SizedBox(height: 8),
                     OutlinedButton(onPressed: () => cong.xuatDuLieu(), child: const Text('Xuất dữ liệu')),
