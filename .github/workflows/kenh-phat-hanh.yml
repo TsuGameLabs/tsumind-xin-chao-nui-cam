@@ -1,0 +1,42 @@
+name: Kênh phát hành
+
+# Nâng `latest` trên bản kê phiên bản khi bản mới đã tải được ở game.tsumind.com (APP_INTEGRITY.md mục 2.1.3).
+# Tệp khung: sửa ở tsumind-game-kit/khung/. APK đăng ở repo `-releases` riêng nên không nghe sự kiện `release` ở đây:
+# chạy tay ngay sau khi site có bản mới, lịch hằng ngày bù lượt quên.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Phiên bản (bỏ trống = version ở app/pubspec.yaml)'
+        required: false
+        type: string
+  schedule:
+    - cron: '23 3 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kenh-phat-hanh
+  cancel-in-progress: false
+
+jobs:
+  nang:
+    name: Nâng latest trên bản kê
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: versions
+    permissions:
+      contents: read
+      id-token: write # token OIDC ngắn hạn thay TSU_VERSIONS_TOKEN
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Kiểm tệp đã tải được rồi nâng
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          DIEM_NANG: https://tsumind.com/api/versions/raise-oidc/ # script nối thêm <mã sản phẩm>/github
+        run: bash tools/nang-latest.sh "$INPUT_VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

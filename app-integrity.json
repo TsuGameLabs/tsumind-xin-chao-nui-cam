@@ -26,5 +26,9 @@
   },
   "legacy_mechanism": null,
   "install_scope": "sandbox",
-  "silent_update": true
+  "silent_update": true,
+  "version_raise": {
+    "environment": "versions",
+    "workflow": ".github/workflows/kenh-phat-hanh.yml"
+  }
 }
