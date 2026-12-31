@@ -22,10 +22,13 @@ class MoTaGoi {
   final String sha256;
 
   static const toiDaByte = 16 * 1024;
+  /// Trần gói Windows: bộ cài đã nén, bằng giới hạn một tệp của site (25 MiB, ADR-0003).
+  static const tranGoiWindows = 25 * 1024 * 1024;
   static const tranGoi = 20 * 1024 * 1024; // APK THÔ mỗi ABI, bằng TRAN_THO trong android.yml (ADR-0002 mục 3.3); 10 MiB là trần đã nén
 
-  /// Tên tệp APK đúng khuôn của site `game.tsumind.com/tai/` (ADR-0003).
-  static String tenTep(String id, String phienBan, String abi) => 'tsumind-$id-$phienBan-$abi.apk';
+  /// Tên tệp cài đúng khuôn của site `game.tsumind.com/tai/` (ADR-0003, ADR-0004).
+  static String tenTep(String id, String phienBan, String abi, {String nenTang = 'android'}) =>
+      nenTang == 'windows' ? 'tsumind-${id}_${phienBan}_windows-$abi-setup.exe' : 'tsumind-$id-$phienBan-$abi.apk';
 
   static Future<MoTaGoi> kiem(
     Uint8List noiDung,
@@ -35,20 +38,21 @@ class MoTaGoi {
     required String abi,
     required PhienBan moiNhat,
     required PhienBan dangChay,
+    String nenTang = 'android',
   }) async {
     if (noiDung.length > toiDaByte) throw const LoiBanKe('mô tả gói quá lớn');
     await kiemChuKyEd25519(noiDung, chuKy, khoa);
     final m = doiTuong(giaiJson(noiDung));
     final v = PhienBan.thu(m['version'] is String ? m['version'] as String : null);
     final byte = m['size'], sha = m['sha256'], tep = m['asset'];
-    if (m['v'] != 1 || m['product'] != sanPham || m['platform'] != 'android' || m['arch'] != abi) {
+    if (m['v'] != 1 || m['product'] != sanPham || m['platform'] != nenTang || m['arch'] != abi) {
       throw const LoiBanKe('mô tả gói không đúng sản phẩm hoặc máy');
     }
     // Chặn phát lại mô tả hợp lệ của bản CŨ đặt dưới thư mục bản mới (tấn công hạ cấp dù chữ ký đúng).
     if (v == null || v != moiNhat || v.compareTo(dangChay) <= 0) throw const LoiBanKe('mô tả gói không phải bản mới');
-    if (byte is! int || byte <= 0 || byte > tranGoi) throw const LoiBanKe('dung lượng gói sai');
+    if (byte is! int || byte <= 0 || byte > (nenTang == 'windows' ? tranGoiWindows : tranGoi)) throw const LoiBanKe('dung lượng gói sai');
     if (sha is! String || !RegExp(r'^[0-9a-f]{64}$').hasMatch(sha)) throw const LoiBanKe('SHA-256 sai khuôn');
-    if (tep != tenTep(sanPham, v.chu, abi)) throw const LoiBanKe('tên gói sai khuôn');
+    if (tep != tenTep(sanPham, v.chu, abi, nenTang: nenTang)) throw const LoiBanKe('tên gói sai khuôn');
     return MoTaGoi._(v, tep as String, byte, sha);
   }
 }

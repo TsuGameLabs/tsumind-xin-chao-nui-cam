@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'cai_dat.dart';
 import 'chu_de.dart';
+import 'nen_tang.dart';
 import 'ung_dung.dart';
 
 /// Màn mở đầu: logo, tên, mô tả ngắn, nút chính lớn + các nút phụ. [nutChinh] thường là "Chơi tiếp" hoặc "Chơi".
@@ -200,6 +202,7 @@ class _HuongDanState extends State<_HuongDan> {
             SizedBox(
               width: double.infinity,
               child: FilledButton(
+                autofocus: laWindows,
                 onPressed: () => cuoi
                     ? Navigator.of(context).pop()
                     : _trang.nextPage(duration: const Duration(milliseconds: 250), curve: Curves.easeOut),
@@ -211,6 +214,12 @@ class _HuongDanState extends State<_HuongDan> {
       ),
     );
   }
+}
+
+/// Lề để nội dung danh sách không rộng quá 720 dp và nằm giữa cửa sổ (máy tính, máy tính bảng ngang).
+EdgeInsets _leGiua(BuildContext context, double doc, {double ngang = 0}) {
+  final du = (MediaQuery.sizeOf(context).width - 720) / 2;
+  return EdgeInsets.symmetric(vertical: doc, horizontal: du > ngang ? du : ngang);
 }
 
 class ManCaiDat extends StatelessWidget {
@@ -228,7 +237,7 @@ class ManCaiDat extends StatelessWidget {
       body: ListenableBuilder(
         listenable: cd,
         builder: (context, _) => ListView(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: _leGiua(context, 8),
           children: [
             SwitchListTile(
               title: const Text('Âm thanh'),
@@ -236,7 +245,7 @@ class ManCaiDat extends StatelessWidget {
               value: cd.amThanh,
               onChanged: (v) => cd.amThanh = v,
             ),
-            SwitchListTile(
+            if (!laWindows) SwitchListTile(
               title: const Text('Rung khi chạm'),
               secondary: const Icon(Icons.vibration),
               value: cd.rung,
@@ -301,7 +310,7 @@ class ManGioiThieu extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Giới thiệu')),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: _leGiua(context, 24, ngang: 24),
         children: [
           Center(
             child: ClipRRect(
@@ -318,8 +327,9 @@ class ManGioiThieu extends StatelessWidget {
           Text('Quyền riêng tư', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Text(
-            'Trò chơi không cần mạng và không có quyền truy cập Internet. Không quảng cáo, không thu thập dữ liệu, '
-            'không tài khoản. Tiến độ và kỷ lục chỉ lưu trên máy của bạn; gỡ trò chơi là xoá hết.',
+            'Chơi không cần mạng. Ứng dụng chỉ kết nối tsumind.com và game.tsumind.com để kiểm tra và tải bản cập nhật. '
+            'Không quảng cáo, không thu thập dữ liệu, không tài khoản. Tiến độ và kỷ lục chỉ lưu trên máy của bạn; '
+            '${laWindows ? 'gỡ trò chơi vẫn giữ lại, muốn xoá thì vào Cài đặt, chọn Xoá tiến độ và kỷ lục trước khi gỡ.' : 'gỡ trò chơi là xoá hết.'}',
             style: tt.bodyMedium,
           ),
           const SizedBox(height: 24),
@@ -429,6 +439,7 @@ Future<LuaChonTamDung> moTamDung(BuildContext context, {String? ghiChu}) async {
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
+              autofocus: laWindows,
               onPressed: () => Navigator.pop(c, LuaChonTamDung.tiepTuc),
               icon: const Icon(Icons.play_arrow_rounded),
               label: const Text('Tiếp tục'),
@@ -462,6 +473,7 @@ Future<LuaChonTamDung> moTamDung(BuildContext context, {String? ghiChu}) async {
 /// Kết quả một lượt: sao, số liệu, kỷ lục mới; nút Chơi lại / Cấp tiếp (nếu có) / Về. [sao] null: lượt không chấm sao.
 enum LuaChonKetQua { choiLai, capTiep, veManChinh }
 
+/// Trên Windows, F5 hoặc Ctrl+R là Chơi lại. Không đặt tiêu điểm sẵn vào nút nào: người đang gõ dở sẽ lỡ tay bấm mất hộp kết quả.
 Future<LuaChonKetQua> moKetQua(
   BuildContext context, {
   required String tieuDe,
@@ -478,7 +490,7 @@ Future<LuaChonKetQua> moKetQua(
       return AlertDialog(
         scrollable: true,
         title: Text(tieuDe, textAlign: TextAlign.center),
-        content: Column(
+        content: PhimChoiLai(khiChoiLai: () => Navigator.pop(c, LuaChonKetQua.choiLai), tuTieuDiem: true, child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (sao != null) HangSao(sao: sao, co: 44),
@@ -521,11 +533,33 @@ Future<LuaChonKetQua> moKetQua(
               child: TextButton(onPressed: () => Navigator.pop(c, LuaChonKetQua.veManChinh), child: const Text('Về màn chính')),
             ),
           ],
-        ),
+        )),
       );
     },
   );
   return r ?? LuaChonKetQua.veManChinh;
+}
+
+/// Phím tắt chơi lại trên Windows (F5, Ctrl+R) cho phần cây [child]; nền tảng khác thì trả nguyên [child].
+class PhimChoiLai extends StatelessWidget {
+  const PhimChoiLai({super.key, required this.khiChoiLai, required this.child, this.tuTieuDiem = false});
+  final VoidCallback khiChoiLai;
+  final Widget child;
+
+  /// Nhận phím ngay cả khi chưa nút nào trong [child] có tiêu điểm (hộp thoại).
+  final bool tuTieuDiem;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!laWindows) return child;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.f5, includeRepeats: false): khiChoiLai,
+        const SingleActivator(LogicalKeyboardKey.keyR, control: true, includeRepeats: false): khiChoiLai,
+      },
+      child: tuTieuDiem ? Focus(autofocus: true, skipTraversal: true, child: child) : child,
+    );
+  }
 }
 
 /// Định dạng giây thành `m:ss`.

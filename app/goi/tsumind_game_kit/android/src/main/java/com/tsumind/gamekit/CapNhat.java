@@ -185,7 +185,10 @@ final class CapNhat implements MethodChannel.MethodCallHandler {
         return new File(d, "ban-moi.apk");
     }
 
+    private volatile boolean huyTai;
+
     private void tai(String url, long byt, String sha, MethodChannel.Result r) {
+        huyTai = false;
         daTai = 0;
         tongTai = byt;
         luong.execute(() -> {
@@ -207,6 +210,7 @@ final class CapNhat implements MethodChannel.MethodCallHandler {
                     int n;
                     while ((n = in.read(b)) > 0) {
                         daTai += n;
+                        if (huyTai) throw new java.io.InterruptedIOException("huy");
                         if (daTai > byt) throw new java.io.IOException("qua lon");
                         md.update(b, 0, n);
                         ra.write(b, 0, n);
@@ -311,6 +315,7 @@ final class CapNhat implements MethodChannel.MethodCallHandler {
     }
 
     private void huy() {
+        huyTai = true;
         abandon();
         ketQua("roi", null);
         new File(ctx.getCacheDir(), "cap-nhat/ban-moi.apk").delete();
