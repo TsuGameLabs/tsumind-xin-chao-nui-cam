@@ -16,7 +16,7 @@ Một sản phẩm của [TsuMIND](https://tsudev.com) (thương hiệu trò ch�
 ## App Android (ADR-0002 game-kit: app cài đặt, Android trước)
 
 Từ 25/12/2026 trò chơi phát hành bằng **app Android** (`app/`, Flutter 3.50.3, `com.tsumind.xinchaonuicam`); bản chơi trên
-trình duyệt (`web/`) đã gỡ 26/12/2026 (ADR-0003 game-kit mục 4.4), còn trong lịch sử git. App không có quyền mạng, không quảng cáo, không thu thập dữ liệu.
+trình duyệt (`web/`) đã gỡ 26/12/2026 (ADR-0003 game-kit mục 4.4), còn trong lịch sử git. App không thu thập dữ liệu.
 
 ```bash
 cd app
