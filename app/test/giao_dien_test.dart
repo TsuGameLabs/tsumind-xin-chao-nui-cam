@@ -58,6 +58,8 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Đầy bàn rồi!'), findsOneWidget);
     expect(SoKyLuc(n, thongTinGame.id).tot(0), isNotNull);
+    await t.widget<GiuVan>(find.byType(GiuVan)).ghi!();
+    expect(SoKyLuc(n, thongTinGame.id).top(0).length, 1, reason: 'ghi trước khi khoá không ghi trùng kỷ lục');
   });
 
   testWidgets('thoát giữa ván: màn chính mời chơi tiếp, mở lại đúng bàn cũ; chơi lại thì bỏ ván cũ', (t) async {

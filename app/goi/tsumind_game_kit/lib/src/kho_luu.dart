@@ -13,20 +13,34 @@ abstract class NoiLuu {
 
   /// Mọi giá trị đã lưu (để xuất dữ liệu cho người dùng, I6). Mặc định rỗng.
   Map<String, String> tatCa() => const {};
+
+  /// Xong khi mọi lượt ghi đã gọi trước đó đã xuống máy. Không ném lỗi.
+  Future<void> choGhi() async {}
 }
 
 class NoiLuuSharedPreferences implements NoiLuu {
   NoiLuuSharedPreferences(this._p);
   final SharedPreferences _p;
+  final _dangGhi = <Future<void>>{};
+
+  Future<void> _theoDoi(Future<bool> f) {
+    late final Future<void> g;
+    g = f.then<void>((_) {}, onError: (Object _) {}).whenComplete(() => _dangGhi.remove(g));
+    _dangGhi.add(g);
+    return f;
+  }
+
+  @override
+  Future<void> choGhi() => Future.wait(_dangGhi.toList());
 
   static Future<NoiLuuSharedPreferences> mo() async => NoiLuuSharedPreferences(await SharedPreferences.getInstance());
 
   @override
   String? doc(String khoa) => _p.getString(khoa);
   @override
-  Future<void> ghi(String khoa, String giaTri) => _p.setString(khoa, giaTri);
+  Future<void> ghi(String khoa, String giaTri) => _theoDoi(_p.setString(khoa, giaTri));
   @override
-  Future<void> xoa(String khoa) => _p.remove(khoa);
+  Future<void> xoa(String khoa) => _theoDoi(_p.remove(khoa));
   @override
   Map<String, String> tatCa() => {
     for (final k in _p.getKeys())
@@ -44,6 +58,8 @@ class NoiLuuBoNho implements NoiLuu {
   Future<void> xoa(String khoa) async => du.remove(khoa);
   @override
   Map<String, String> tatCa() => Map.of(du);
+  @override
+  Future<void> choGhi() async {}
 }
 
 /// Kho lưu có phiên bản + di trú (thay `taoKhoLuu` của khung web cũ). Dữ liệu D0, chỉ trên thiết bị.
