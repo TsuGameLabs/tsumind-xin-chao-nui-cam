@@ -1,2 +1,2 @@
-Chép từ TsuGameLabs/tsumind-game-kit goi/tsumind_game_kit @ 85cc4e7fcf558d2c3af0544c2b3bccc8c716797e
+Chép từ TsuGameLabs/tsumind-game-kit goi/tsumind_game_kit @ 9b2d6ea30e154e0ea8fc2ee4b848e68ac97b7bfd
 KHÔNG sửa ở đây: sửa ở game-kit rồi chạy tools/dong-bo-goi-flutter.mjs --apply

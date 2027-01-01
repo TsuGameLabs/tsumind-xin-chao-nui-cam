@@ -448,7 +448,7 @@ packages:
       path: "goi/tsumind_game_kit"
       relative: true
     source: path
-    version: "0.6.0"
+    version: "0.6.1"
   typed_data:
     dependency: transitive
     description:

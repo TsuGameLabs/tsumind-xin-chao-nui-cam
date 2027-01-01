@@ -7,7 +7,7 @@ const thongTinGame = ThongTinGame(
   id: 'xin-chao-nui-cam',
   ten: 'Xin Chào Núi Cấm',
   moTa: 'Thả và ghép các ô cùng loại để khám phá bảy biểu tượng Núi Cấm, từ Lúa Núi Cấm tới Tượng Di Lặc. Dễ chơi, hợp cả trẻ em.',
-  phienBan: '1.2.0',
+  phienBan: '1.2.1',
   logo: 'assets/logo.png',
   mauNhan: Color(0xFF0B6E6E),
   trangWeb: 'game.tsumind.com/xin-chao-nui-cam/',
