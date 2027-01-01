@@ -1,6 +1,6 @@
 name: tsumind_game_kit
 description: Khung giao diện và dịch vụ dùng chung cho các app trò chơi TsuMIND (ADR-0002 game-kit).
-version: 0.6.0
+version: 0.6.1
 publish_to: none
 
 environment:

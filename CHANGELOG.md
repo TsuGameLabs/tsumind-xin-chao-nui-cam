@@ -4,6 +4,12 @@
 
 ## [Chưa phát hành]
 
+## [1.2.1] - 02/01/2027
+
+### Sửa
+
+- Hình không còn khựng mỗi khi phát tiếng.
+
 ## [1.2.0] - 02/01/2027
 
 ### Đổi
