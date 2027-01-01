@@ -328,7 +328,7 @@ class ManGioiThieu extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Chơi không cần mạng. Ứng dụng chỉ kết nối tsumind.com và game.tsumind.com để kiểm tra và tải bản cập nhật. '
-            'Không quảng cáo, không thu thập dữ liệu, không tài khoản. Tiến độ và kỷ lục chỉ lưu trên máy của bạn; '
+            'Không thu thập dữ liệu, không tài khoản. Tiến độ và kỷ lục chỉ lưu trên máy của bạn; '
             '${laWindows ? 'gỡ trò chơi vẫn giữ lại, muốn xoá thì vào Cài đặt, chọn Xoá tiến độ và kỷ lục trước khi gỡ.' : 'gỡ trò chơi là xoá hết.'}',
             style: tt.bodyMedium,
           ),
@@ -339,7 +339,7 @@ class ManGioiThieu extends StatelessWidget {
           Center(
             child: TextButton(
               onPressed: () => showLicensePage(context: context, applicationName: t.ten, applicationVersion: t.phienBan),
-              child: const Text('Giấy phép mã nguồn mở'),
+              child: const Text('Giấy phép phần mềm'),
             ),
           ),
         ],
