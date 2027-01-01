@@ -110,9 +110,21 @@ jobs:
             [ "$tho" -le "$TRAN_THO" ] || { echo "::error::$apk thô vượt $((TRAN_THO / 1048576)) MiB"; exit 1; }
           done
 
-      - name: Lưu APK để chơi thử (ký debug, không phải bản phát hành)
+      - name: Lưu APK cho công cụ ký phát hành (đã ghim vân tay nên bản ký debug này tự khoá, không dùng để chơi thử)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: xin-chao-nui-cam-apk-thu
           path: app/build/app/outputs/flutter-apk/app-*-release.apk
+          retention-days: 14
+
+      # Bản chơi thử (PLAN G12 game-kit): không ghim vân tay nên mở được dù ký debug; không ghim khoá updater nên chỉ có "Tải thủ công".
+      # Chạy sau khi đã lưu APK phát hành vì lượt dựng này ghi đè cùng thư mục.
+      - name: Dựng APK chơi thử (arm64, không ghim vân tay)
+        run: flutter build apk --release --split-per-abi --target-platform android-arm64
+
+      - name: Lưu APK chơi thử
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: xin-chao-nui-cam-apk-choi-thu
+          path: app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           retention-days: 14

@@ -528,6 +528,97 @@ void main() {
       expect(find.byType(TextButton), findsNothing);
     });
 
+    // Hoãn khoá khi đang giữa ván (ADR-0006). [ban] là trạng thái màn chơi báo.
+    Future<(CongCapNhat, ValueNotifier<bool>)> dungVan(WidgetTester t, _Nguon n, {required bool ban, _May? may, String vanTay = '', DateTime Function()? gio}) async {
+      final c = tao(nguon: n, kho: NoiLuuBoNho(), may: may, vanTay: vanTay, bayGio: gio);
+      final v = ValueNotifier(ban);
+      addTearDown(v.dispose);
+      await t.pumpWidget(
+        MaterialApp(
+          home: const SizedBox(),
+          builder: (ctx, child) => LopCongCapNhat(
+            cong: c,
+            child: ValueListenableBuilder(valueListenable: v, builder: (_, b, _) => GiuVan(ban: b, child: const Text('GAME DANG CHOI'))),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      return (c, v);
+    }
+
+    testWidgets('đang giữa ván: chưa khoá; hết ván là khoá ngay, báo bận lại không mở được', (t) async {
+      final n = _Nguon(khoa)..nd = _banKe(latest: '1.1.0');
+      final (c, v) = await dungVan(t, n, ban: true);
+      n.nd = _banKe(ra: _bay.subtract(const Duration(hours: 1)));
+      await c.kiem();
+      await t.pumpAndSettle();
+      expect(c.canLen?.chu, '1.1.1');
+      expect(c.dangHoan, isTrue);
+      expect(find.text('GAME DANG CHOI'), findsOneWidget);
+      v.value = false;
+      await t.pumpAndSettle();
+      expect(find.text('GAME DANG CHOI'), findsNothing);
+      expect(find.text('Cần cập nhật ứng dụng'), findsOneWidget);
+      c.datBan(Object(), true);
+      expect(c.daKhoa, isTrue);
+    });
+
+    testWidgets('chơi mãi không hết ván: quá hạn hoãn vẫn khoá', (t) async {
+      final n = _Nguon(khoa)..nd = _banKe(latest: '1.1.0');
+      final (c, _) = await dungVan(t, n, ban: true);
+      n.nd = _banKe(ra: _bay.subtract(const Duration(hours: 1)));
+      await c.kiem();
+      await t.pump(c.hoanToiDa - const Duration(seconds: 1));
+      expect(c.daKhoa, isFalse);
+      await t.pump(const Duration(seconds: 2));
+      await t.pump();
+      expect(find.text('Cần cập nhật ứng dụng'), findsOneWidget);
+    });
+
+    testWidgets('quay lại từ nền sau hạn hoãn: khoá theo đồng hồ, không chờ hẹn giờ', (t) async {
+      var gio = _bay;
+      final n = _Nguon(khoa)..nd = _banKe(latest: '1.1.0');
+      final (c, _) = await dungVan(t, n, ban: true, gio: () => gio);
+      n.nd = _banKe(ra: _bay.subtract(const Duration(hours: 1)));
+      await c.kiem();
+      expect(c.daKhoa, isFalse);
+      gio = gio.add(const Duration(minutes: 11));
+      c.khiQuayLai();
+      expect(c.daKhoa, isTrue);
+    });
+
+    testWidgets('rời màn chơi (màn bị gỡ) cũng là hết bận', (t) async {
+      final n = _Nguon(khoa)..nd = _banKe(latest: '1.1.0');
+      final c = tao(nguon: n, kho: NoiLuuBoNho());
+      final chu = ValueNotifier(true);
+      addTearDown(chu.dispose);
+      await t.pumpWidget(
+        MaterialApp(
+          home: const SizedBox(),
+          builder: (ctx, child) => LopCongCapNhat(
+            cong: c,
+            child: ValueListenableBuilder(valueListenable: chu, builder: (_, co, _) => co ? const GiuVan(ban: true, child: Text('VAN')) : const Text('MAN CHINH')),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      n.nd = _banKe(ra: _bay.subtract(const Duration(hours: 1)));
+      await c.kiem();
+      await t.pump();
+      expect(find.text('VAN'), findsOneWidget);
+      chu.value = false;
+      await t.pumpAndSettle();
+      expect(find.text('Cần cập nhật ứng dụng'), findsOneWidget);
+    });
+
+    testWidgets('bản không chính thức: khoá ngay dù đang giữa ván', (t) async {
+      final n = _Nguon(khoa)..nd = _banKe(latest: '1.1.0');
+      final may = _May()..loiKy = true;
+      final (c, _) = await dungVan(t, n, ban: true, may: may, vanTay: 'aabb');
+      expect(c.khongChinhThuc, isTrue);
+      expect(find.text('Phiên bản không chính thức'), findsOneWidget);
+    });
+
     testWidgets('chữ ký khác: modal "Phiên bản không chính thức" đúng câu chữ, hai nút', (t) async {
       final n = _Nguon(khoa)..nd = _banKe(latest: '1.1.0');
       final c = tao(nguon: n, kho: NoiLuuBoNho(), may: _May()..ky = ['cc'], vanTay: 'aabb');

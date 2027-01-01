@@ -188,37 +188,40 @@ class _ManChoiState extends State<ManChoi> {
   @override
   Widget build(BuildContext context) {
     final mau = MauNui.cua(context);
-    return PopScope(
-      canPop: !_daChoi || _van.het,
-      onPopInvokedWithResult: (daPop, _) {
-        if (!daPop) unawaited(_moTamDung());
-      },
-      child: NenNui(
-        chanTroi: 0.7,
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          body: SafeArea(
-            child: LayoutBuilder(builder: (context, k) {
-              if (k.maxWidth > k.maxHeight) {
-                return Row(children: [
-                  Expanded(
-                    flex: 2,
-                    child: Center(
-                      child: SingleChildScrollView(
-                        child: Column(mainAxisSize: MainAxisSize.min, children: [_thanhTren(mau), _chuoi(mau), _nutHoanTac(mau)]),
+    return GiuVan(
+      ban: _van.het || _dangDien,
+      child: PopScope(
+        canPop: !_daChoi || _van.het,
+        onPopInvokedWithResult: (daPop, _) {
+          if (!daPop) unawaited(_moTamDung());
+        },
+        child: NenNui(
+          chanTroi: 0.7,
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            body: SafeArea(
+              child: LayoutBuilder(builder: (context, k) {
+                if (k.maxWidth > k.maxHeight) {
+                  return Row(children: [
+                    Expanded(
+                      flex: 2,
+                      child: Center(
+                        child: SingleChildScrollView(
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [_thanhTren(mau), _chuoi(mau), _nutHoanTac(mau)]),
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(flex: 3, child: Padding(padding: const EdgeInsets.all(8), child: _khuChoi(mau))),
+                    Expanded(flex: 3, child: Padding(padding: const EdgeInsets.all(8), child: _khuChoi(mau))),
+                  ]);
+                }
+                return Column(children: [
+                  _thanhTren(mau),
+                  _chuoi(mau),
+                  Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(6, 6, 6, 4), child: _khuChoi(mau))),
+                  _nutHoanTac(mau),
                 ]);
-              }
-              return Column(children: [
-                _thanhTren(mau),
-                _chuoi(mau),
-                Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(6, 6, 6, 4), child: _khuChoi(mau))),
-                _nutHoanTac(mau),
-              ]);
-            }),
+              }),
+            ),
           ),
         ),
       ),
