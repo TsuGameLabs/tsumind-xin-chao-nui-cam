@@ -328,7 +328,7 @@ class ManGioiThieu extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Chơi không cần mạng. Ứng dụng chỉ kết nối tsumind.com và game.tsumind.com để kiểm tra và tải bản cập nhật. '
-            'Không thu thập dữ liệu, không tài khoản. Tiến độ và kỷ lục chỉ lưu trên máy của bạn; '
+            'Tiến độ và kỷ lục chỉ lưu trên máy của bạn; '
             '${laWindows ? 'gỡ trò chơi vẫn giữ lại, muốn xoá thì vào Cài đặt, chọn Xoá tiến độ và kỷ lục trước khi gỡ.' : 'gỡ trò chơi là xoá hết.'}',
             style: tt.bodyMedium,
           ),

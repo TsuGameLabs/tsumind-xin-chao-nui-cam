@@ -6,7 +6,7 @@ Trò chơi khám phá vùng Núi Cấm (An Giang): ghép các ô cùng cấp tr�
 
 Một sản phẩm của [TsuMIND](https://tsudev.com) (thương hiệu trò chơi: TsuGameLabs). <!-- TMNC-EXCEPTION: tên miền cũ còn phục vụ tới khi tsumind.com trả 200 (TM4/TM6) -->
 
-- **Hạng sản phẩm**: C - ngoại tuyến (`AUTH_AND_ACCOUNT.md` mục 1): mở ra là chơi, không tài khoản, không máy chủ.
+- **Hạng sản phẩm**: C - ngoại tuyến (`AUTH_AND_ACCOUNT.md` mục 1): mở ra là chơi, không máy chủ.
 - **Thể loại**: Trò chơi khám phá
 - **Trang giới thiệu**: https://game.tsumind.com/xin-chao-nui-cam/ (dựng từ `TsuGameLabs/tsumind-game-kit`, ADR-0003). Tên miền cũ
   `xin-chao-nui-cam.tsumind.com` / `xin-chao-nui-cam.tsudev.com` chuyển hướng 301 về đó (26/12/2026). <!-- TMNC-EXCEPTION: tên miền cũ đang chuyển hướng (D-07) -->
@@ -16,7 +16,7 @@ Một sản phẩm của [TsuMIND](https://tsudev.com) (thương hiệu trò ch�
 ## App Android (ADR-0002 game-kit: app cài đặt, Android trước)
 
 Từ 25/12/2026 trò chơi phát hành bằng **app Android** (`app/`, Flutter 3.50.3, `com.tsumind.xinchaonuicam`); bản chơi trên
-trình duyệt (`web/`) đã gỡ 26/12/2026 (ADR-0003 game-kit mục 4.4), còn trong lịch sử git. App không thu thập dữ liệu.
+trình duyệt (`web/`) đã gỡ 26/12/2026 (ADR-0003 game-kit mục 4.4), còn trong lịch sử git.
 
 ```bash
 cd app
