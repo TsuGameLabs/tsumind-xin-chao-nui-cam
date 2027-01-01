@@ -32,7 +32,15 @@ class OBieuTuong extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: khoa ? mau.oKhoa : MauNui.dia[cap - 1],
+                    color: khoa ? mau.oKhoa : null,
+                    gradient: khoa
+                        ? null
+                        : RadialGradient(
+                            center: const Alignment(-0.35, -0.5),
+                            radius: 0.95,
+                            colors: [Color.lerp(MauNui.dia[cap - 1], Colors.white, 0.65)!, MauNui.dia[cap - 1], Color.lerp(MauNui.dia[cap - 1], const Color(0xFF5A3A1A), 0.2)!],
+                            stops: const [0, 0.55, 1],
+                          ),
                     border: Border.all(color: khoa ? mau.vienThe : Colors.white, width: (co * 0.035).clamp(1, 4)),
                     boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: co * 0.05, offset: Offset(0, co * 0.035))],
                   ),
@@ -75,10 +83,13 @@ class OBieuTuong extends StatelessWidget {
   }
 }
 
-/// Nảy lên khi `cap` đổi (ô vừa được ghép lên cấp).
+/// Ô mới rơi xong ([roi]) thì bẹp xuống rồi nảy; `cap` đổi (ô vừa được ghép lên cấp) thì phồng lên.
 class NayKhiLenCap extends StatefulWidget {
-  const NayKhiLenCap({super.key, required this.cap, required this.thoiLuong, required this.child});
+  const NayKhiLenCap({super.key, required this.cap, required this.roi, required this.thoiLuong, required this.child});
   final int cap;
+
+  /// Thời gian rơi trước khi chạm đáy.
+  final Duration roi;
   final Duration thoiLuong;
   final Widget child;
 
@@ -88,16 +99,38 @@ class NayKhiLenCap extends StatefulWidget {
 
 class _NayKhiLenCapState extends State<NayKhiLenCap> with SingleTickerProviderStateMixin {
   late final _c = AnimationController(vsync: this, value: 1);
-  late final _co = TweenSequence([
+
+  /// Độ phồng đều hai chiều khi lên cấp.
+  static final _phong = TweenSequence([
     TweenSequenceItem(tween: Tween(begin: 0.7, end: 1.22).chain(CurveTween(curve: Curves.easeOut)), weight: 45),
     TweenSequenceItem(tween: Tween(begin: 1.22, end: 0.94), weight: 30),
     TweenSequenceItem(tween: Tween(begin: 0.94, end: 1.0), weight: 25),
-  ]).animate(_c);
+  ]);
+
+  /// Độ bẹp khi chạm đáy: dương là thấp và bè ra, âm là vươn lên.
+  static final _bep = TweenSequence([
+    TweenSequenceItem(tween: Tween(begin: 0.0, end: 0.2).chain(CurveTween(curve: Curves.easeOut)), weight: 25),
+    TweenSequenceItem(tween: Tween(begin: 0.2, end: -0.07).chain(CurveTween(curve: Curves.easeInOut)), weight: 40),
+    TweenSequenceItem(tween: Tween(begin: -0.07, end: 0.0).chain(CurveTween(curve: Curves.easeInOut)), weight: 35),
+  ]);
+
+  var _dangRoi = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.thoiLuong == Duration.zero) return;
+    _dangRoi = true;
+    _c
+      ..duration = widget.roi + widget.thoiLuong
+      ..forward(from: 0);
+  }
 
   @override
   void didUpdateWidget(NayKhiLenCap cu) {
     super.didUpdateWidget(cu);
     if (cu.cap == widget.cap || widget.thoiLuong == Duration.zero) return;
+    _dangRoi = false;
     _c
       ..duration = widget.thoiLuong
       ..forward(from: 0);
@@ -110,5 +143,20 @@ class _NayKhiLenCapState extends State<NayKhiLenCap> with SingleTickerProviderSt
   }
 
   @override
-  Widget build(BuildContext context) => ScaleTransition(scale: _co, child: widget.child);
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        child: widget.child,
+        builder: (_, child) {
+          var ngang = 1.0, doc = 1.0;
+          if (_dangRoi) {
+            final cham = widget.roi.inMicroseconds / (widget.roi + widget.thoiLuong).inMicroseconds;
+            final b = _bep.transform(((_c.value - cham) / (1 - cham)).clamp(0.0, 1.0));
+            ngang = 1 + b * 0.6;
+            doc = 1 - b;
+          } else {
+            ngang = doc = _phong.transform(_c.value);
+          }
+          return Transform.scale(scaleX: ngang, scaleY: doc, alignment: _dangRoi ? Alignment.bottomCenter : Alignment.center, child: child);
+        },
+      );
 }

@@ -4,6 +4,14 @@
 
 ## [Chưa phát hành]
 
+## [1.2.0] - 02/01/2027
+
+### Đổi
+- Ô rơi có gia tốc, chạm đáy thì bẹp xuống rồi nảy nhẹ.
+- Ghép lên mỗi cấp có hiệu ứng riêng: lá tre bay khi ra Măng, nước bắn và gợn sóng khi ra Rượu Cà Na hay hai hồ, cánh sen khi ra Chùa Phật Lớn, hào quang và mưa cánh sen khi ra Tượng Di Lặc.
+- Ô biểu tượng có khối tròn, hứng sáng từ trên xuống.
+- Bật giảm chuyển động thì bỏ hết các hiệu ứng này.
+
 ## [1.1.2] - 01/01/2027
 
 ### Đổi

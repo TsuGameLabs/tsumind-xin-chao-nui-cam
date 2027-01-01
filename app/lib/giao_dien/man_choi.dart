@@ -6,6 +6,7 @@ import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
 import '../loi/van_ghep.dart';
 import 'canh_nui.dart';
+import 'hieu_ung_ghep.dart';
 import 'ket_qua.dart';
 import 'o_bieu_tuong.dart';
 import 'tuy_chon.dart';
@@ -484,23 +485,23 @@ class _ManChoiState extends State<ManChoi> {
                       duration: _tl(230),
                       curve: Curves.easeInQuad,
                       builder: (context, t, child) => Transform.translate(offset: Offset(0, -t * (viTri(i).dy + s)), child: child),
-                      child: NayKhiLenCap(cap: o.cap, thoiLuong: _tl(320), child: OBieuTuong(cap: o.cap)),
+                      child: NayKhiLenCap(cap: o.cap, roi: _tl(230), thoiLuong: _tl(320), child: OBieuTuong(cap: o.cap)),
                     ),
                   ),
                 ),
             if (_hat case final h?)
               for (final (o, cap) in h.o)
                 Positioned(
-                  left: viTri(o).dx - s * 0.5,
-                  top: viTri(o).dy - s * 0.5,
-                  width: s * 2,
-                  height: s * 2,
+                  left: viTri(o).dx - s * (cap == capToiDa ? 1 : 0.5),
+                  top: viTri(o).dy - s * (cap == capToiDa ? 1 : 0.5),
+                  width: s * (cap == capToiDa ? 3 : 2),
+                  height: s * (cap == capToiDa ? 3 : 2),
                   child: IgnorePointer(
                     child: TweenAnimationBuilder<double>(
                       key: ValueKey('hat-${h.ma}-$o'),
                       tween: Tween(begin: 0, end: 1),
-                      duration: _tl(650),
-                      builder: (_, t, _) => CustomPaint(painter: _HatSang(t, MauNui.dia[cap - 1])),
+                      duration: _tl(cap == capToiDa ? 1100 : 650),
+                      builder: (_, t, _) => CustomPaint(painter: HieuUngGhep(t, cap)),
                     ),
                   ),
                 ),
@@ -534,32 +535,4 @@ class _ManChoiState extends State<ManChoi> {
         ),
       );
   }
-}
-
-/// Vòng sáng và hạt bung ra khi ghép; t = 1 thì không vẽ gì.
-class _HatSang extends CustomPainter {
-  _HatSang(this.t, this.mau);
-  final double t;
-  final Color mau;
-
-  @override
-  void paint(Canvas canvas, Size s) {
-    if (t >= 1) return;
-    final tam = s.center(Offset.zero), r = s.width / 2, mo = 1 - t;
-    canvas.drawCircle(
-      tam,
-      r * (0.45 + 0.4 * t),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 5 * mo
-        ..color = MauNui.vang.withValues(alpha: mo),
-    );
-    for (var i = 0; i < 10; i++) {
-      final g = i * pi / 5 + 0.3, d = r * (0.4 + 0.6 * Curves.easeOut.transform(t));
-      canvas.drawCircle(tam + Offset(cos(g), sin(g)) * d, r * (i.isEven ? 0.09 : 0.06) * mo, Paint()..color = (i.isEven ? MauNui.vang : mau).withValues(alpha: mo));
-    }
-  }
-
-  @override
-  bool shouldRepaint(_HatSang cu) => cu.t != t || cu.mau != mau;
 }
