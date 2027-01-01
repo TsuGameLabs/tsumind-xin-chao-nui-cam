@@ -10,7 +10,8 @@
 //  6. gitleaks quét bí mật (bắt buộc với --day-du; bỏ qua có cảnh báo nếu máy chưa cài).
 //  7. Nhận diện TsuMIND: <head>, chân trang, token (+ data-theme / data-platform), bộ favicon / og-image / manifest.
 //  8. Không còn dấu vết hệ thống cũ (tên miền, tên hệ thống, giao diện kiosk).
-// Repo chỉ còn app (ADR-0003 game-kit mục 4.4: không có web/, có app/pubspec.yaml): bỏ nhóm kiểm web 1-4 và 7; 5, 6, 8 giữ nguyên.
+//  9. App Flutter: `phienBan` ở app/lib/main.dart khớp `version` ở app/pubspec.yaml; ô nhập không khai kiểu làm Android tắt Telex/VNI.
+// Repo chỉ còn app (ADR-0003 game-kit mục 4.4: không có web/, có app/pubspec.yaml): bỏ nhóm kiểm web 1-4 và 7; 5, 6, 8, 9 giữ nguyên.
 // Dùng: node tools/kiem-tra.mjs [--day-du]
 // TỆP ĐỒNG BỘ TỪ TsuGameLabs/tsumind-game-kit (khung/) - sửa ở game-kit rồi chạy dong-bo-khung.
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -151,6 +152,24 @@ for (const f of tepRepo) {
   if (!VAN_BAN.has(extname(f).toLowerCase()) || statSync(f).size > 5_000_000) continue
   const dong = readFileSync(f, 'utf8').split('\n')
   dong.forEach((d, i) => { if (CAM.test(d)) loi.push(`${rr}:${i + 1}: dấu vết hệ thống cũ "${d.match(CAM)[0]}"`) })
+}
+
+// 9
+const pubspec = join(GOC, 'app', 'pubspec.yaml')
+const mainDart = join(GOC, 'app', 'lib', 'main.dart')
+if (existsSync(pubspec) && existsSync(mainDart)) {
+  const ban = readFileSync(pubspec, 'utf8').match(/^version:\s*([^\s+]+)/m)?.[1]
+  const hien = readFileSync(mainDart, 'utf8').match(/\bphienBan:\s*'([^']+)'/)?.[1]
+  if (hien && hien !== ban) loi.push(`app/lib/main.dart: phienBan '${hien}' khác version ${ban} ở app/pubspec.yaml`)
+}
+// Android: hai khai báo này thành TYPE_TEXT_VARIATION_VISIBLE_PASSWORD, Laban Key / Gboard / Samsung tắt bộ gõ tiếng Việt.
+// Ô thật sự không cần tiếng Việt (mã, khoá) ghi `// khong-go-dau: <lý do>` cùng dòng.
+for (const f of tepRepo.filter(f => /^app\/lib\/.*\.dart$/.test(r(f)) && existsSync(f))) {
+  readFileSync(f, 'utf8').split('\n').forEach((d, i) => {
+    if (/^\s*\/\//.test(d) || /\/\/ khong-go-dau: \S/.test(d)) return
+    const m = d.match(/enableSuggestions:\s*false|TextInputType\.visiblePassword/)
+    if (m) loi.push(`${r(f)}:${i + 1}: ${m[0]} làm bàn phím Android tắt Telex/VNI - dùng autocorrect: false`)
+  })
 }
 
 // 6
