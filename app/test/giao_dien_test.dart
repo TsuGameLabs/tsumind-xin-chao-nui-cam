@@ -76,6 +76,7 @@ void main() {
     }
     final truoc = TuyChon.cua(n).vanDo()!;
     expect(truoc.ban.whereType<O>().length, 3);
+    expect(t.widget<GiuVan>(find.byType(GiuVan)).ban, isFalse, reason: 'ván tự lưu nên không hoãn khoá cập nhật');
     // Tắt app đột ngột rồi mở lại.
     await moApp();
     await t.tap(find.textContaining('Chơi tiếp'));

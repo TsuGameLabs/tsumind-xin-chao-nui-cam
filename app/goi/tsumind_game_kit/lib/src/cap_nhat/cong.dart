@@ -37,7 +37,7 @@ const _trangGame = 'https://game.tsumind.com';
 /// Khoá khi bản kê (vừa tải hoặc đã đệm) có `latest` mới hơn bản đang chạy trên kênh của nền tảng đang chạy
 /// (Android: `github`; Windows: `windows`, ADR-0004), hoặc khi chứng thư
 /// ký APK khác vân tay đã ghim. Tải bản kê mới trước; chỉ khi không tải được bản nào dùng được mới xét bản đệm. Máy chủ hạ `latest`
-/// (nâng nhầm) thì lượt kiểm sau tự mở khoá.
+/// (nâng nhầm) thì lượt kiểm sau tự mở khoá. Có bản mới khi đang giữa ván thì chờ hết ván, tối đa [hoanToiDa] (ADR-0006).
 class CongCapNhat extends ChangeNotifier {
   CongCapNhat({
     required this.sanPham,
@@ -52,6 +52,7 @@ class CongCapNhat extends ChangeNotifier {
     String vanTayChinhThuc = vanTayKyGhim,
     String? kenh,
     String? nenTang,
+    this.hoanToiDa = const Duration(minutes: 10),
   }) : kenh = kenh ?? (laWindows ? 'windows' : 'github'),
        nenTang = nenTang ?? (laWindows ? 'windows' : 'android'),
        dangChay = PhienBan.thu(phienBan),
@@ -97,12 +98,55 @@ class CongCapNhat extends ChangeNotifier {
   String? _loi;
   double? _tienDo;
 
-  /// Bản phải cập nhật lên; khác `null` là app đang bị khoá.
+  /// Đang giữa ván thì màn khoá CẬP NHẬT chờ tới hết ván, nhưng không quá chừng này kể từ lúc biết có bản mới. Không áp dụng cho
+  /// "Phiên bản không chính thức".
+  final Duration hoanToiDa;
+  final _dangBan = <Object>{};
+  DateTime? _bietLuc;
+  Timer? _henKhoa;
+  bool _hetHoan = false;
+
+  /// Bản phải cập nhật lên; khác `null` là phải khoá (đang giữa ván thì hoãn, xem [daKhoa]).
   PhienBan? get canLen => _can;
 
   /// Gói app không ký bằng khoá chính thức, hoặc không đọc được chữ ký (2.3). Chỉ khi đã ghim vân tay lúc dựng.
   bool get khongChinhThuc => _khongChinhThuc;
-  bool get daKhoa => _can != null || _khongChinhThuc;
+  bool get daKhoa => _khongChinhThuc || (_can != null && !dangHoan);
+
+  /// Có bản mới nhưng người chơi đang dở ván: chưa khoá.
+  bool get dangHoan => _can != null && _dangBan.isNotEmpty && !_hetHoan;
+
+  /// Màn chơi báo bận/rảnh; [chu] là chính màn đó. Dùng `GiuVan` thay vì gọi thẳng. Đã khoá rồi thì báo bận không mở khoá được.
+  void datBan(Object chu, bool ban) {
+    if (_huy || ban == _dangBan.contains(chu)) return;
+    if (ban && daKhoa) return;
+    final truoc = daKhoa;
+    ban ? _dangBan.add(chu) : _dangBan.remove(chu);
+    if (daKhoa == truoc) return;
+    _henKhoa?.cancel();
+    notifyListeners();
+  }
+
+  void _datHoan() {
+    _hetHoan = false;
+    _bietLuc = _can == null ? null : _bayGio();
+    _henHoan();
+  }
+
+  void _henHoan() {
+    _henKhoa?.cancel();
+    final b = _bietLuc;
+    if (b == null || !dangHoan) return;
+    final con = hoanToiDa - _bayGio().difference(b);
+    _henKhoa = Timer(con.isNegative ? Duration.zero : con, _hetGioHoan);
+  }
+
+  void _hetGioHoan() {
+    if (_huy || !dangHoan) return;
+    _henKhoa?.cancel();
+    _hetHoan = true;
+    notifyListeners();
+  }
 
   BuocCapNhat get buoc => _buoc;
   String? get loi => _loi;
@@ -119,16 +163,21 @@ class CongCapNhat extends ChangeNotifier {
   /// Bắt đầu: kiểm một lượt rồi hẹn kiểm mỗi 6 giờ. Gọi lại khi app quay lại sau ≥ 30 phút bằng [khiQuayLai].
   void batDau() {
     unawaited(kiem());
+    _henHoan();
     _hen ??= Timer.periodic(const Duration(hours: 6), (_) => unawaited(kiem()));
   }
 
   /// Dừng hẹn giờ kiểm (khi lớp phủ rời cây widget). Gọi [batDau] lại được.
   void dung() {
+    _henKhoa?.cancel();
     _hen?.cancel();
     _hen = null;
   }
 
   void khiQuayLai() {
+    // Hẹn giờ có thể đứng khi app ở nền: tính lại theo đồng hồ.
+    final b = _bietLuc;
+    if (b != null && _bayGio().difference(b) >= hoanToiDa) _hetGioHoan();
     final l = _lanKiemCuoi;
     if (l == null || _bayGio().difference(l) >= const Duration(minutes: 30)) unawaited(kiem());
   }
@@ -207,7 +256,10 @@ class CongCapNhat extends ChangeNotifier {
     final v = m.moiNhat(sanPham: sanPham, kenh: kenh, nenTang: nenTang);
     final moi = v != null && v.compareTo(dangChay!) > 0 ? v : null;
     if (_huy || moi == _can) return;
+    final tu = _can;
     _can = moi;
+    // Đổi từ bản mới này sang bản mới hơn nữa thì giữ nguyên hạn cũ.
+    if (tu == null || moi == null) _datHoan();
     notifyListeners();
   }
 
@@ -304,6 +356,7 @@ class CongCapNhat extends ChangeNotifier {
   void dispose() {
     _huy = true;
     _hen?.cancel();
+    _henKhoa?.cancel();
     super.dispose();
   }
 }

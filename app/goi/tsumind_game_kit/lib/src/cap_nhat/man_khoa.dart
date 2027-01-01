@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../nen_tang.dart';
@@ -37,8 +39,61 @@ class _LopCongCapNhatState extends State<LopCongCapNhat> with WidgetsBindingObse
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.cong,
-    builder: (context, _) => widget.cong.daKhoa ? ManKhoa(cong: widget.cong) : widget.child,
+    builder: (context, _) => widget.cong.daKhoa ? ManKhoa(cong: widget.cong) : _PhamViCong(cong: widget.cong, child: widget.child),
   );
+}
+
+class _PhamViCong extends InheritedWidget {
+  const _PhamViCong({required this.cong, required super.child});
+  final CongCapNhat cong;
+
+  @override
+  bool updateShouldNotify(_PhamViCong old) => cong != old.cong;
+}
+
+/// Đặt quanh màn chơi: khi [ban] là `true` thì màn khoá cập nhật chờ tới hết ván (tối đa [CongCapNhat.hoanToiDa]). [ban] phải còn `true`
+/// tới khi kỷ lục đã ghi và hộp kết quả đã đóng, vì khoá là gỡ cả màn chơi. Không có cổng (test, bản tự dựng) thì không làm gì.
+class GiuVan extends StatefulWidget {
+  const GiuVan({super.key, required this.ban, required this.child});
+  final bool ban;
+  final Widget child;
+
+  @override
+  State<GiuVan> createState() => _GiuVanState();
+}
+
+class _GiuVanState extends State<GiuVan> {
+  CongCapNhat? _cong;
+
+  // Cổng báo lại cho lớp phủ nên không gọi ngay trong lúc dựng cây.
+  void _bao(CongCapNhat? c, bool ban) {
+    if (c != null) scheduleMicrotask(() => c.datBan(this, ban && mounted));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final c = context.dependOnInheritedWidgetOfExactType<_PhamViCong>()?.cong;
+    if (c == _cong) return;
+    _bao(_cong, false);
+    _cong = c;
+    _bao(c, widget.ban);
+  }
+
+  @override
+  void didUpdateWidget(GiuVan old) {
+    super.didUpdateWidget(old);
+    if (old.ban != widget.ban) _bao(_cong, widget.ban);
+  }
+
+  @override
+  void dispose() {
+    _bao(_cong, false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Modal khoá. "Phiên bản không chính thức" ưu tiên hơn "Cần cập nhật" (bản bị sửa không nên được mời cập nhật tự động).

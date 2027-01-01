@@ -4,7 +4,12 @@
 
 ## [Chưa phát hành]
 
-## [1.1.0] - chờ ký và đăng
+## [1.1.2] - 01/01/2027
+
+### Đổi
+- Có bản mới lúc ván vừa kết thúc thì màn "Cần cập nhật ứng dụng" chờ ghi xong kết quả. Ván đang chơi vẫn được tự lưu.
+
+## [1.1.0] - 30/12/2026
 
 ### Thêm
 - Ván đang chơi được tự lưu sau mỗi nước: thoát hay tắt app, lần sau bấm "Chơi tiếp" là về đúng bàn cũ.
