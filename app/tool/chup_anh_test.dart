@@ -2,6 +2,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
+import 'package:xin_chao_nui_cam/giao_dien/hieu_ung_ghep.dart';
+import 'package:xin_chao_nui_cam/giao_dien/o_bieu_tuong.dart';
 import 'package:xin_chao_nui_cam/giao_dien/ket_qua.dart';
 import 'package:xin_chao_nui_cam/giao_dien/man_choi.dart';
 import 'package:xin_chao_nui_cam/giao_dien/man_phu.dart';
@@ -86,6 +88,20 @@ void main() {
     await chup(t, ('anh/ra-soat/$ten.png'));
   }
 
+  // Hiệu ứng ghép ra cấp 2-7 (hàng) ở bốn thời điểm (cột).
+  testWidgets('rs hieu ung', (t) => raSoat(t, 'hieu-ung', Material(
+        color: const Color(0xFF1F4B4B),
+        child: Column(children: [
+          for (var c = 2; c <= capToiDa; c++)
+            Expanded(child: Row(children: [
+              for (final u in const [0.12, 0.35, 0.6, 0.85])
+                Expanded(child: Center(child: SizedBox.square(dimension: 46, child: Stack(clipBehavior: Clip.none, children: [
+                  OBieuTuong(cap: c),
+                  Positioned.fill(left: c == capToiDa ? -46 : -23, top: c == capToiDa ? -46 : -23, right: c == capToiDa ? -46 : -23, bottom: c == capToiDa ? -46 : -23, child: CustomPaint(painter: HieuUngGhep(u, c))),
+                ])))),
+            ])),
+        ]),
+      )));
   testWidgets('rs chinh toi', (t) => raSoat(t, 'chinh-toi', const ManChinh(), toi: true));
   testWidgets('rs chinh do dang', (t) => raSoat(t, 'chinh-do-dang', const ManChinh(), vanDo: true));
   testWidgets('rs chinh chu lon', (t) => raSoat(t, 'chinh-chu-2', const ManChinh(), co: const Size(750, 1334), dpr: 2, chu: 2));
