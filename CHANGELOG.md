@@ -9,6 +9,7 @@
 ### Sửa
 
 - Hình không còn khựng mỗi khi phát tiếng.
+- Thả ô mượt hơn: chỉ vẽ lại những ô thay đổi.
 
 ## [1.2.0] - 02/01/2027
 
