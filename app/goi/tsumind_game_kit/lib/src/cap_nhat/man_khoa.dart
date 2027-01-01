@@ -39,7 +39,10 @@ class _LopCongCapNhatState extends State<LopCongCapNhat> with WidgetsBindingObse
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.cong,
-    builder: (context, _) => widget.cong.daKhoa ? ManKhoa(cong: widget.cong) : _PhamViCong(cong: widget.cong, child: widget.child),
+    builder: (context, _) => widget.cong.daKhoa ? ManKhoa(cong: widget.cong) : _PhamViCong(
+            cong: widget.cong,
+            child: AbsorbPointer(absorbing: widget.cong.dangGhi, child: widget.child),
+          ),
   );
 }
 
@@ -52,10 +55,12 @@ class _PhamViCong extends InheritedWidget {
 }
 
 /// Đặt quanh màn chơi: khi [ban] là `true` thì màn khoá cập nhật chờ tới hết ván (tối đa [CongCapNhat.hoanToiDa]). [ban] phải còn `true`
-/// tới khi kỷ lục đã ghi và hộp kết quả đã đóng, vì khoá là gỡ cả màn chơi. Không có cổng (test, bản tự dựng) thì không làm gì.
+/// tới khi kỷ lục đã ghi và hộp kết quả đã đóng, vì khoá là gỡ cả màn chơi. [ghi] lưu kết quả và tiến độ của ván dở khi hết hạn hoãn
+/// (chờ tối đa [CongCapNhat.choGhiToiDa]). Không có cổng (test, bản tự dựng) thì không làm gì.
 class GiuVan extends StatefulWidget {
-  const GiuVan({super.key, required this.ban, required this.child});
+  const GiuVan({super.key, required this.ban, this.ghi, required this.child});
   final bool ban;
+  final Future<void> Function()? ghi;
   final Widget child;
 
   @override
@@ -67,7 +72,11 @@ class _GiuVanState extends State<GiuVan> {
 
   // Cổng báo lại cho lớp phủ nên không gọi ngay trong lúc dựng cây.
   void _bao(CongCapNhat? c, bool ban) {
-    if (c != null) scheduleMicrotask(() => c.datBan(this, ban && mounted));
+    if (c != null) scheduleMicrotask(() => c.datBan(this, ban && mounted, ghi: _ghi));
+  }
+
+  Future<void> _ghi() async {
+    if (mounted) await widget.ghi?.call();
   }
 
   @override

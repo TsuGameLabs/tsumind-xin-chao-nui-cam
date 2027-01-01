@@ -26,6 +26,9 @@ class _ManChoiState extends State<ManChoi> {
   bool _dangDien = false;
   bool _dangMoHop = false;
 
+  /// Lượt ghi kỷ lục của ván này; `null` là chưa ghi.
+  Future<bool>? _luotGhi;
+
   /// Bàn đang hiển thị (có thể đi trước/sau `_van.ban` trong lúc diễn hoạt ảnh).
   Ban _banHien = List<O?>.filled(kichThuoc * kichThuoc, null);
 
@@ -59,6 +62,7 @@ class _ManChoiState extends State<ManChoi> {
     if (!tiep) tc.xoaVan();
     _van = (tiep ? tc.vanDo() : null) ?? VanGhep(hatGiong: widget.hatGiong);
     _banHien = List.of(_van.ban);
+    _luotGhi = null;
     _hut = const {};
     _dangDien = false;
     _cotCho = null;
@@ -147,13 +151,22 @@ class _ManChoiState extends State<ManChoi> {
     _luuVan();
   }
 
+  KetQuaLuot get _ketQua => KetQuaLuot(diem: _van.diem, sao: _van.sao, giay: 0, luot: _van.capCaoNhat, ngay: DateTime.now());
+
+  /// Ghi kỷ lục của ván vừa xong, mỗi ván đúng một lần.
+  Future<bool> _ghiKyLuc() => _luotGhi ??= DichVuGame.cua(context).kyLuc.ghi(0, _ketQua);
+
+  /// Màn khoá cập nhật sắp hiện: ván xong thì ghi kỷ lục, ván dở đã tự lưu sau mỗi nước.
+  Future<void> _ghiTruocKhoa() async {
+    if (_van.het) await _ghiKyLuc();
+  }
+
   Future<void> _ketThuc() async {
-    final dv = DichVuGame.cua(context);
     _dangMoHop = true;
     await Future<void>.delayed(_tl(500));
     if (!mounted) return;
-    final kq = KetQuaLuot(diem: _van.diem, sao: _van.sao, giay: 0, luot: _van.capCaoNhat, ngay: DateTime.now());
-    final moi = await dv.kyLuc.ghi(0, kq);
+    final kq = _ketQua;
+    final moi = await _ghiKyLuc();
     if (!mounted) return;
     final chon = await moKetQuaNui(context, diem: _van.diem, capCaoNhat: _van.capCaoNhat, soDiLac: _van.soDiLac, sao: kq.sao, kyLucMoi: moi);
     _dangMoHop = false;
@@ -190,6 +203,7 @@ class _ManChoiState extends State<ManChoi> {
     final mau = MauNui.cua(context);
     return GiuVan(
       ban: _van.het || _dangDien,
+      ghi: _ghiTruocKhoa,
       child: PopScope(
         canPop: !_daChoi || _van.het,
         onPopInvokedWithResult: (daPop, _) {

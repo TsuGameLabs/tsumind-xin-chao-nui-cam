@@ -33,11 +33,16 @@ class BanKe {
   }
 
   /// Bản `latest` của [sanPham] trên [kenh] và [nenTang]; có `platforms.<nền tảng>` thì chỉ xét mục đó (2.1.1). `null` khi không có.
-  PhienBan? moiNhat({required String sanPham, required String kenh, required String nenTang}) {
+  PhienBan? moiNhat({required String sanPham, required String kenh, required String nenTang}) => _ban('latest', sanPham, kenh, nenTang);
+
+  /// Bản thấp nhất còn được dùng (`min`, tuỳ chọn, cạnh `latest`); `null` khi bản kê không có.
+  PhienBan? toiThieu({required String sanPham, required String kenh, required String nenTang}) => _ban('min', sanPham, kenh, nenTang);
+
+  PhienBan? _ban(String truong, String sanPham, String kenh, String nenTang) {
     final c = _tai(_tai(_tai(_sanPham, sanPham), 'channels'), kenh);
     if (c == null) return null;
     final p = _tai(_tai(c, 'platforms'), nenTang);
-    final v = (p ?? c)['latest'];
+    final v = (p ?? c)[truong];
     return PhienBan.thu(v is String ? v : null);
   }
 
