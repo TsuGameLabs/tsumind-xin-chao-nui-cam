@@ -5,7 +5,13 @@ import 'canh_nui.dart';
 
 /// Ô biểu tượng cấp `cap` (1-7): đĩa màu theo cấp + hình nét không chữ, huy hiệu số cấp cho trẻ nhỏ chưa đọc chữ.
 class OBieuTuong extends StatelessWidget {
-  const OBieuTuong({super.key, required this.cap, this.khoa = false, this.huyHieu = true});
+  const OBieuTuong._(this.cap, this.khoa, this.huyHieu);
+
+  /// Cùng tham số thì trả về cùng một widget: màn chơi dựng lại sau mỗi nước đi, Flutter bỏ qua mọi ô không đổi
+  /// (dựng lại hết khoảng 30 ô tốn hơn 30 ms trên máy tầm trung, rớt khung đúng lúc ô bắt đầu rơi).
+  factory OBieuTuong({required int cap, bool khoa = false, bool huyHieu = true}) => _bo[(cap, khoa, huyHieu)] ??= OBieuTuong._(cap, khoa, huyHieu);
+
+  static final _bo = <(int, bool, bool), OBieuTuong>{};
 
   final int cap;
 
@@ -18,7 +24,7 @@ class OBieuTuong extends StatelessWidget {
     final mau = MauNui.cua(context);
     return LayoutBuilder(builder: (context, k) {
       final co = k.biggest.shortestSide;
-      final dpr = MediaQuery.of(context).devicePixelRatio;
+      final dpr = MediaQuery.devicePixelRatioOf(context);
       return Semantics(
         label: khoa ? 'Biểu tượng cấp $cap, chưa khám phá' : '${tenCap[cap - 1]}, cấp $cap',
         child: Align(
